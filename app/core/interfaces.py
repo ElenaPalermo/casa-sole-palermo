@@ -16,6 +16,10 @@ from app.core.models import Chunk, Lang, SearchResult
 NO_ANSWER_MARKER = "NO_ANSWER"
 
 
+class LLMError(Exception):
+    """An LLM provider could not produce an answer (network, auth, rate limit, ...)."""
+
+
 @runtime_checkable
 class Embedder(Protocol):
     """Turns texts into vectors (embeddings)."""

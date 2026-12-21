@@ -48,8 +48,14 @@ class Chunk(BaseModel):
     lang: Lang
     doc_title: str  # document heading, e.g. "Breakfast"
     title: str  # section heading, e.g. "Breakfast time and place"
-    text: str
+    text: str  # the small piece that is embedded and searched
     source_file: str  # e.g. "en/breakfast.md"
+    # The whole section the piece comes from: given to the LLM ("small-to-big" retrieval).
+    section_text: str = ""
+
+    @property
+    def full_text(self) -> str:
+        return self.section_text or self.text
 
     def embedding_text(self) -> str:
         """Text that is embedded: headings give a short chunk its context."""

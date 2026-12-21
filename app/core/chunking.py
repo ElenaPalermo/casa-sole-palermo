@@ -71,6 +71,7 @@ def chunk_markdown(
     doc_title, sections = _sections(markdown)
     chunks: list[Chunk] = []
     for section_title, body in sections:
+        section_text = _clean(body)
         for piece in split_into_pieces(body, max_words):
             chunks.append(
                 Chunk(
@@ -80,6 +81,7 @@ def chunk_markdown(
                     title=section_title,
                     text=piece,
                     source_file=source_file,
+                    section_text=section_text,
                 )
             )
     return chunks
