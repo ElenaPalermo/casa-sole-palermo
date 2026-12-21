@@ -55,7 +55,7 @@ def test_env_example_is_valid():
     s = Settings(_env_file=ROOT / ".env.example")
     assert s.llm_provider == "mock"
     assert s.whatsapp_dry_run is True
-    assert s.similarity_threshold == pytest.approx(0.45)
+    assert s.similarity_threshold == pytest.approx(0.25)
     # Empty keys in the template must mean "not set" (-> Mock LLM), not an empty key.
     assert s.anthropic_api_key is None
     assert s.whatsapp_app_secret is None

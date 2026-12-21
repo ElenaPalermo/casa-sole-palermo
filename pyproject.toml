@@ -33,6 +33,9 @@ include = ["app*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "model: uses the real embedding model (downloads ~220 MB on first run)",
+]
 
 [tool.ruff]
 line-length = 100

@@ -14,7 +14,7 @@ Mondello è la spiaggia di sabbia più famosa di Palermo, con acqua turchese e v
 
 ## Attrazioni raggiungibili a piedi
 
-Da Casa Sole potete raggiungere a piedi: i Quattro Canti e Piazza Pretoria con la sua fontana (10 minuti), la Cattedrale di Palermo (20 minuti), il Teatro Massimo (20 minuti), il Palazzo dei Normanni con la Cappella Palatina e i suoi mosaici d'oro (25 minuti), la chiesa della Martorana, il museo di Palazzo Abatellis nella Kalsa (5 minuti) e la passeggiata a mare del Foro Italico (5 minuti).
+Da Casa Sole potete raggiungere a piedi: i Quattro Canti e Piazza Pretoria con la sua fontana (10 minuti), la Cattedrale di Palermo (20 minuti) e il Teatro Massimo (20 minuti). Sempre a piedi si raggiungono il Palazzo dei Normanni con la Cappella Palatina e i suoi mosaici d'oro (25 minuti), la chiesa della Martorana, il museo di Palazzo Abatellis nella Kalsa (5 minuti) e la passeggiata a mare del Foro Italico (5 minuti).
 
 ## Gite di un giorno
 

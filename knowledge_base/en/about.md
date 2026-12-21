@@ -4,7 +4,7 @@
 
 ## Our story
 
-Casa Sole is a small family-run B&B in the historic centre of Palermo. It is run by Rosalia Ferrante and her husband Salvatore, whom everybody calls "Totò". The house was built in the 1920s and belonged to Rosalia's grandmother, Nonna Concetta. In 2019 the family restored it with love, keeping the original hand-painted majolica tiles, the wooden shutters and the old stone staircase. On the roof terrace still grows Nonna Concetta's lemon tree, which gave the house its sunny spirit. Our motto is "Ospiti per una notte, amici per sempre" — guests for a night, friends forever.
+Casa Sole is a small family-run B&B in the historic centre of Palermo. The owners and hosts of Casa Sole are Rosalia Ferrante and her husband Salvatore, whom everybody calls "Totò". The house was built in the 1920s and belonged to Rosalia's grandmother, Nonna Concetta. In 2019 the family restored it with love, keeping the original hand-painted majolica tiles, the wooden shutters and the old stone staircase. On the roof terrace still grows Nonna Concetta's lemon tree, which gave the house its sunny spirit. Our motto is "Ospiti per una notte, amici per sempre" — guests for a night, friends forever.
 
 ## Atmosphere
 

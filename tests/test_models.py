@@ -74,6 +74,7 @@ def test_search_result_holds_chunk_and_score():
     chunk = Chunk(
         id="en/breakfast.md#1",
         lang="en",
+        doc_title="Breakfast",
         title="Breakfast time and place",
         text="Breakfast is served from 8:00 to 10:30.",
         source_file="en/breakfast.md",
@@ -81,3 +82,6 @@ def test_search_result_holds_chunk_and_score():
     result = SearchResult(chunk=chunk, score=0.82)
     assert result.chunk.lang == "en"
     assert result.score == pytest.approx(0.82)
+    assert chunk.embedding_text() == (
+        "Breakfast — Breakfast time and place: Breakfast is served from 8:00 to 10:30."
+    )

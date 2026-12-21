@@ -14,7 +14,7 @@ Mondello is Palermo's most famous sandy beach, with turquoise water and Art Nouv
 
 ## Sights within walking distance
 
-Close to Casa Sole you can walk to: Quattro Canti and Piazza Pretoria with its fountain (10 minutes), the Cathedral of Palermo (20 minutes), the Teatro Massimo (20 minutes), the Norman Palace with the Palatine Chapel and its golden mosaics (25 minutes), the church of La Martorana, Palazzo Abatellis museum in the Kalsa (5 minutes) and the sea promenade of the Foro Italico (5 minutes).
+Close to Casa Sole you can walk to: Quattro Canti and Piazza Pretoria with its fountain (10 minutes), the Cathedral of Palermo (20 minutes), and the Teatro Massimo (20 minutes). Also within walking distance are the Norman Palace with the Palatine Chapel and its golden mosaics (25 minutes), the church of La Martorana, Palazzo Abatellis museum in the Kalsa (5 minutes) and the sea promenade of the Foro Italico (5 minutes).
 
 ## Day trips
 

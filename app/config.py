@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     knowledge_base_dir: str = "knowledge_base"
     index_dir: str = "data/index"
     retrieval_top_k: int = Field(default=4, ge=1, le=20)
-    similarity_threshold: float = Field(default=0.45, ge=-1, le=1)
+    similarity_threshold: float = Field(default=0.25, ge=-1, le=1)
 
     # --- Web API ---
     max_message_length: int = Field(default=500, ge=1, le=2000)

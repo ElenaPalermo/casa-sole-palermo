@@ -46,9 +46,15 @@ class Chunk(BaseModel):
 
     id: str  # e.g. "en/breakfast.md#2"
     lang: Lang
+    doc_title: str  # document heading, e.g. "Breakfast"
     title: str  # section heading, e.g. "Breakfast time and place"
     text: str
     source_file: str  # e.g. "en/breakfast.md"
+
+    def embedding_text(self) -> str:
+        """Text that is embedded: headings give a short chunk its context."""
+        heading = self.title if self.title == self.doc_title else f"{self.doc_title} — {self.title}"
+        return f"{heading}: {self.text}"
 
 
 class SearchResult(BaseModel):

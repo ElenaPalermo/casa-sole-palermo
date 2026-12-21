@@ -4,7 +4,7 @@
 
 ## La nostra storia
 
-Casa Sole è un piccolo B&B a conduzione familiare nel centro storico di Palermo. Lo gestiscono Rosalia Ferrante e suo marito Salvatore, che tutti chiamano "Totò". La casa è stata costruita negli anni Venti e apparteneva alla nonna di Rosalia, Nonna Concetta. Nel 2019 la famiglia l'ha restaurata con amore, conservando le maioliche originali dipinte a mano, le persiane in legno e l'antica scala in pietra. Sulla terrazza cresce ancora l'albero di limoni di Nonna Concetta, che ha dato alla casa il suo spirito solare. Il nostro motto è "Ospiti per una notte, amici per sempre".
+Casa Sole è un piccolo B&B a conduzione familiare nel centro storico di Palermo. I proprietari di Casa Sole sono Rosalia Ferrante e suo marito Salvatore, che tutti chiamano "Totò". La casa è stata costruita negli anni Venti e apparteneva alla nonna di Rosalia, Nonna Concetta. Nel 2019 la famiglia l'ha restaurata con amore, conservando le maioliche originali dipinte a mano, le persiane in legno e l'antica scala in pietra. Sulla terrazza cresce ancora l'albero di limoni di Nonna Concetta, che ha dato alla casa il suo spirito solare. Il nostro motto è "Ospiti per una notte, amici per sempre".
 
 ## L'atmosfera
 
