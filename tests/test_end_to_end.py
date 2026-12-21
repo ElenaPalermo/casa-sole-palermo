@@ -47,3 +47,19 @@ def test_off_topic_question_is_handed_off(assistant):
     reply = ask(assistant, "Tell me a joke", "en")
     assert reply.needs_human_handoff is True
     assert reply.sources == []
+
+
+def test_real_app_startup_builds_index_and_answers(tmp_path):
+    """Start the real FastAPI app: the index is built at startup if it is missing."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    settings = Settings(_env_file=None, index_dir=str(tmp_path / "index"))
+    with TestClient(create_app(settings=settings)) as client:
+        health = client.get("/health").json()
+        reply = client.post("/api/chat", json={"message": "What time is check-out?"}).json()
+    assert health["llm_provider"] == "mock"
+    assert health["index_chunks"] > 100
+    assert (tmp_path / "index" / "vectors.npy").exists()
+    assert "10:30" in reply["answer"]
