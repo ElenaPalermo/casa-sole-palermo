@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" fill="#FBF6EE"/>
+  <!-- corner quarter-flowers: they join into whole flowers when tiles repeat -->
+  <g fill="#1F5F8B">
+    <path d="M0 0h18c0 10-8 18-18 18z"/>
+    <path d="M80 0H62c0 10 8 18 18 18z"/>
+    <path d="M0 80h18c0-10-8-18-18-18z"/>
+    <path d="M80 80H62c0-10 8-18 18-18z"/>
+  </g>
+  <!-- central star -->
+  <g transform="translate(40 40)">
+    <path d="M0-30 8-8 30 0 8 8 0 30-8 8-30 0-8-8z" fill="#1F5F8B"/>
+    <path d="M0-18 5-5 18 0 5 5 0 18-5 5-18 0-5-5z" fill="#F2C94C"/>
+    <circle r="5" fill="#C65D3B"/>
+  </g>
+  <g fill="#C65D3B">
+    <circle cx="40" cy="4" r="3"/><circle cx="40" cy="76" r="3"/>
+    <circle cx="4" cy="40" r="3"/><circle cx="76" cy="40" r="3"/>
+  </g>
+</svg>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="meta.title">Casa Sole Palermo — B&amp;B in the historic centre</title>
+  <meta name="description" data-i18n-content="meta.description" content="A small family-run B&amp;B in the Kalsa quarter of Palermo. Demo project with an AI FAQ assistant.">
+  <meta name="theme-color" content="#C65D3B">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
+
+  <div class="demo-banner" role="note">
+    <span aria-hidden="true">✦</span> <span data-i18n="banner.demo">Demo project — Casa Sole Palermo is a fictional B&amp;B created for a developer portfolio.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#top" aria-label="Casa Sole Palermo">
+        <svg class="logo-sun" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="8" fill="#F2C94C"/>
+          <g stroke="#C65D3B" stroke-width="2.4" stroke-linecap="round">
+            <path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M8 32l3.5-3.5M28.5 11.5L32 8"/>
+          </g>
+        </svg>
+        <span class="logo-text">Casa Sole <small>Palermo</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="#rooms" data-i18n="nav.rooms">Rooms</a>
+        <a href="#breakfast" data-i18n="nav.breakfast">Breakfast</a>
+        <a href="#location" data-i18n="nav.location">Location</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </nav>
+      <div class="lang-switch" role="group" data-i18n-aria-label="nav.lang" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <p class="kicker" data-i18n="hero.kicker">Bed &amp; Breakfast · Kalsa, Palermo</p>
+          <h1 data-i18n="hero.title">A sunny home in the heart of Palermo</h1>
+          <p class="lead" data-i18n="hero.text">Four rooms in a 1920s family house with hand-painted majolica tiles, a rooftop terrace and Nonna Concetta's lemon tree. Run with love by Rosalia and Totò.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-open-chat>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <span data-i18n="hero.cta_ask">Ask our assistant</span>
+            </button>
+            <a class="btn btn-ghost" href="#rooms" data-i18n="hero.cta_rooms">See the rooms</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="/img/hero-palermo.svg" alt="" width="520" height="440">
+          <span class="hero-badge" data-i18n="hero.badge">Breakfast included</span>
+        </div>
+      </div>
+      <div class="tile-band" aria-hidden="true"></div>
+    </section>
+
+    <!-- About -->
+    <section class="about">
+      <div class="container narrow">
+        <p class="motto" data-i18n="about.motto">“Ospiti per una notte, amici per sempre”</p>
+        <p data-i18n="about.text">Guests for a night, friends forever.</p>
+      </div>
+    </section>
+
+    <!-- Rooms -->
+    <section class="section" id="rooms">
+      <div class="container">
+        <h2 data-i18n="rooms.title">Our rooms</h2>
+        <p class="section-subtitle" data-i18n="rooms.subtitle">Each room is named after something truly Sicilian.</p>
+        <div class="rooms-grid">
+          <article class="room-card room-zagara">
+            <div class="room-art" aria-hidden="true">
+              <svg viewBox="0 0 120 80"><g transform="translate(60 40)"><g fill="#fff"><ellipse rx="9" ry="18" transform="rotate(0) translate(0 -14)"/><ellipse rx="9" ry="18" transform="rotate(72) translate(0 -14)"/><ellipse rx="9" ry="18" transform="rotate(144) translate(0 -14)"/><ellipse rx="9" ry="18" transform="rotate(216) translate(0 -14)"/><ellipse rx="9" ry="18" transform="rotate(288) translate(0 -14)"/></g><circle r="7" fill="#F2C94C"/></g></svg>
+            </div>
+            <div class="room-body">
+              <h3>Zagara</h3>
+              <p class="room-meta" data-i18n="room.zagara.meta">Cosy double · 14 m² · 2 guests</p>
+              <p data-i18n="room.zagara.text">Named after the orange blossom.</p>
+              <p class="price"><span data-i18n="rooms.from">from</span> <strong>€85</strong> <span data-i18n="rooms.night">/ night</span></p>
+            </div>
+          </article>
+          <article class="room-card room-maiolica">
+            <div class="room-art" aria-hidden="true">
+              <svg viewBox="0 0 120 80"><g transform="translate(60 40)"><rect x="-26" y="-26" width="52" height="52" rx="4" fill="#fff"/><path d="M0-22 6-6 22 0 6 6 0 22-6 6-22 0-6-6z" fill="#1F5F8B"/><circle r="6" fill="#F2C94C"/></g></svg>
+            </div>
+            <div class="room-body">
+              <h3>Maiolica</h3>
+              <p class="room-meta" data-i18n="room.maiolica.meta">Superior double · 20 m² · 2 guests</p>
+              <p data-i18n="room.maiolica.text">Original 1920s majolica floor.</p>
+              <p class="price"><span data-i18n="rooms.from">from</span> <strong>€110</strong> <span data-i18n="rooms.night">/ night</span></p>
+            </div>
+          </article>
+          <article class="room-card room-mandorla">
+            <div class="room-art" aria-hidden="true">
+              <svg viewBox="0 0 120 80"><g transform="translate(60 40) rotate(-20)"><path d="M0-28C16-16 16 14 0 28-16 14-16-16 0-28z" fill="#fff"/><path d="M0-20C8-10 8 10 0 20" fill="none" stroke="#C65D3B" stroke-width="2.5" stroke-linecap="round"/></g></svg>
+            </div>
+            <div class="room-body">
+              <h3>Mandorla</h3>
+              <p class="room-meta" data-i18n="room.mandorla.meta">Family room · 26 m² · up to 4 guests</p>
+              <p data-i18n="room.mandorla.text">Double bed and bunk beds on the ground floor.</p>
+              <p class="price"><span data-i18n="rooms.from">from</span> <strong>€140</strong> <span data-i18n="rooms.night">/ night</span></p>
+            </div>
+          </article>
+          <article class="room-card room-scirocco">
+            <div class="room-art" aria-hidden="true">
+              <svg viewBox="0 0 120 80"><circle cx="78" cy="30" r="13" fill="#F2C94C"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M22 34h34c6 0 6-8 0-8"/><path d="M14 46h56c7 0 7 9 0 9"/><path d="M30 58h22"/></g></svg>
+            </div>
+            <div class="room-body">
+              <h3>Terrazza Scirocco</h3>
+              <p class="room-meta" data-i18n="room.scirocco.meta">Suite · 30 m² · 2 adults</p>
+              <p data-i18n="room.scirocco.text">Top-floor suite with a private terrace.</p>
+              <p class="price"><span data-i18n="rooms.from">from</span> <strong>€160</strong> <span data-i18n="rooms.night">/ night</span></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Breakfast -->
+    <section class="section section-tinted" id="breakfast">
+      <div class="container breakfast-inner">
+        <div>
+          <h2 data-i18n="breakfast.title">A Sicilian breakfast</h2>
+          <p class="section-subtitle" data-i18n="breakfast.text">Included in every stay and prepared by Rosalia.</p>
+          <p class="pill" data-i18n="breakfast.time">Every day 8:00–10:30</p>
+          <p class="diet" data-i18n="breakfast.diet">Vegetarian always · Vegan on request · Gluten-free with 48 h notice</p>
+        </div>
+        <ul class="menu-list">
+          <li data-i18n="breakfast.item1">Brioche col tuppo</li>
+          <li data-i18n="breakfast.item2">Fresh ricotta with honey and mini cannoli</li>
+          <li data-i18n="breakfast.item3">Jams of Sicilian oranges and figs</li>
+          <li data-i18n="breakfast.item4">Freshly squeezed blood orange juice</li>
+          <li data-i18n="breakfast.item5">Local cheeses, olives and bread</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Location -->
+    <section class="section" id="location">
+      <div class="container location-inner">
+        <div>
+          <h2 data-i18n="location.title">In the heart of the Kalsa</h2>
+          <p class="address">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/></svg>
+            <span data-i18n="location.address">Vicolo del Sole 7, 90133 Palermo (fictional address)</span>
+          </p>
+          <p data-i18n="location.text">A quiet pedestrian alley in one of the oldest quarters of the historic centre.</p>
+          <p class="note" data-i18n="location.getting">From the airport: bus, train or taxi.</p>
+        </div>
+        <ol class="distances">
+          <li><span class="mins">5</span><span><strong data-i18n="location.d1">Palazzo Abatellis &amp; Foro Italico</strong><small data-i18n="location.min">min on foot</small></span></li>
+          <li><span class="mins">8</span><span><strong data-i18n="location.d2">Ballarò market</strong><small data-i18n="location.min">min on foot</small></span></li>
+          <li><span class="mins">10</span><span><strong data-i18n="location.d3">Quattro Canti &amp; Via Maqueda</strong><small data-i18n="location.min">min on foot</small></span></li>
+          <li><span class="mins">15</span><span><strong data-i18n="location.d4">Palermo Centrale station</strong><small data-i18n="location.min">min on foot</small></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section section-sea" id="contact">
+      <div class="container contact-inner">
+        <div>
+          <h2 data-i18n="contact.title">Get in touch</h2>
+          <p data-i18n="contact.text">Rosalia and Totò reply every day from 8:00 to 21:00.</p>
+        </div>
+        <div class="contact-card">
+          <p><span class="label" data-i18n="contact.email">Email</span><a href="mailto:ciao@casasole-palermo.example">ciao@casasole-palermo.example</a></p>
+          <p><span class="label" data-i18n="contact.phone">Phone / WhatsApp</span>+39 000 000 0000 <small>(<span data-i18n="contact.phone_note">fictional number</span>)</small></p>
+          <button type="button" class="btn btn-lemon" data-open-chat data-i18n="contact.ask">Ask the assistant</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p data-i18n="footer.disclaimer">Casa Sole Palermo is fictional.</p>
+      <p>
+        <a href="https://github.com/ElenaPalermo/casa-sole-palermo" target="_blank" rel="noopener" data-i18n="footer.source">Source code on GitHub</a>
+        · <span data-i18n="footer.credits">Illustrations: original SVG · Fonts: Google Fonts (OFL)</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Chat widget -->
+  <button type="button" class="chat-fab" id="chat-fab" aria-controls="chat-panel" aria-expanded="false" data-i18n-aria-label="chat.open" aria-label="Open the chat assistant">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/></svg>
+  </button>
+
+  <section class="chat-panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" hidden>
+    <header class="chat-header">
+      <div class="chat-avatar" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" fill="#F2C94C"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M9 9l3 3M28 28l3 3M9 31l3-3M28 12l3-3"/></g></svg>
+      </div>
+      <div>
+        <h2 id="chat-title" data-i18n="chat.title">Casa Sole assistant</h2>
+        <p data-i18n="chat.subtitle">Answers from our guest guide</p>
+      </div>
+      <button type="button" class="chat-close" id="chat-close" data-i18n-aria-label="chat.close" aria-label="Close the chat">×</button>
+    </header>
+    <div class="chat-messages" id="chat-messages" role="log" aria-live="polite"></div>
+    <div class="chat-suggestions" id="chat-suggestions">
+      <p data-i18n="chat.suggestions">Try asking</p>
+      <div class="chips"></div>
+    </div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <label class="visually-hidden" for="chat-input" data-i18n="chat.placeholder">Type your question…</label>
+      <input id="chat-input" name="message" type="text" maxlength="500" data-i18n-placeholder="chat.placeholder" placeholder="Type your question…" required>
+      <button type="submit" class="chat-send" data-i18n-aria-label="chat.send" aria-label="Send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2-6z" fill="currentColor"/></svg>
+      </button>
+    </form>
+    <p class="chat-footer" data-i18n="chat.footer">Demo assistant · answers may be imperfect</p>
+  </section>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/chat.js"></script>
+</body>
+</html>

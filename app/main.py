@@ -6,9 +6,11 @@ Run locally:
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.adapters.web.rate_limit import RateLimiter
 from app.adapters.web.routes import router as web_router
@@ -17,6 +19,8 @@ from app.config import Settings, get_settings
 from app.core.assistant import Assistant
 
 logger = logging.getLogger(__name__)
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
 def create_app(settings: Settings | None = None, assistant: Assistant | None = None) -> FastAPI:
@@ -54,6 +58,8 @@ def create_app(settings: Settings | None = None, assistant: Assistant | None = N
         allow_headers=["Content-Type"],
     )
     app.include_router(web_router)
+    # The site and the chat widget. Mounted last, so API routes and /docs take priority.
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
 
 

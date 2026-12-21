@@ -1,0 +1,1035 @@
+/* Casa Sole Palermo — warm Sicilian palette, no framework. */
+:root {
+  --terracotta: #c65d3b;
+  --terracotta-dark: #9e4329;
+  --lemon: #f2c94c;
+  --lemon-soft: #fff4cf;
+  --sea: #1f5f8b;
+  --sea-dark: #164766;
+  --cream: #fbf6ee;
+  --sand: #f3e7d6;
+  --ink: #2b2420;
+  --muted: #6e625a;
+  --line: #e8dccb;
+  --white: #ffffff;
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(74, 45, 25, 0.12);
+  --header-h: 68px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--terracotta-dark);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+}
+
+h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+}
+
+h3 {
+  font-size: 1.35rem;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 2px;
+}
+
+.container {
+  width: min(1120px, 100% - 32px);
+  margin-inline: auto;
+}
+
+.narrow {
+  width: min(720px, 100% - 32px);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--white);
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* --- Demo banner & header ------------------------------------------------- */
+
+.demo-banner {
+  background: var(--sea-dark);
+  color: var(--lemon-soft);
+  text-align: center;
+  font-size: 0.85rem;
+  padding: 6px 16px;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(251, 246, 238, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.logo-sun {
+  width: 36px;
+  height: 36px;
+}
+
+.logo-text {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.logo-text small {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-top: 3px;
+}
+
+.main-nav {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+}
+
+.main-nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.main-nav a:hover {
+  color: var(--terracotta);
+}
+
+.lang-switch {
+  display: flex;
+  border: 1.5px solid var(--terracotta);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--terracotta-dark);
+  font: 600 0.8rem var(--font-sans);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--terracotta);
+  color: var(--white);
+}
+
+/* --- Buttons --------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 24px;
+  font: 600 1rem var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--terracotta);
+  color: var(--white);
+  box-shadow: 0 6px 16px rgba(198, 93, 59, 0.35);
+}
+
+.btn-primary:hover {
+  background: var(--terracotta-dark);
+}
+
+.btn-ghost {
+  color: var(--terracotta-dark);
+  border: 1.5px solid currentColor;
+  background: transparent;
+}
+
+.btn-lemon {
+  background: var(--lemon);
+  color: var(--ink);
+}
+
+.btn-lemon:hover {
+  background: #e8bb33;
+}
+
+/* --- Hero ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  padding: 56px 0 0;
+  overflow: hidden;
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 40px;
+  padding-bottom: 48px;
+}
+
+.kicker {
+  color: var(--terracotta);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.lead {
+  font-size: 1.15rem;
+  color: var(--muted);
+  max-width: 34em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* Grid items default to min-width: auto and would not shrink below their content
+   (e.g. the 520px hero image), which makes the page wider than a phone screen. */
+.hero-inner > *,
+.breakfast-inner > *,
+.location-inner > *,
+.contact-inner > *,
+.rooms-grid > * {
+  min-width: 0;
+}
+
+.hero-art {
+  position: relative;
+}
+
+.hero-art img {
+  width: 100%;
+  height: auto;
+}
+
+.hero-badge {
+  position: absolute;
+  left: 4%;
+  top: 18%;
+  background: var(--white);
+  color: var(--terracotta-dark);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  transform: rotate(-6deg);
+}
+
+.tile-band {
+  height: 40px;
+  background: url("/img/maiolica.svg") repeat-x center / 40px 40px;
+  border-block: 3px solid var(--sea);
+}
+
+/* --- About ----------------------------------------------------------------- */
+
+.about {
+  padding: 64px 0 24px;
+  text-align: center;
+}
+
+.motto {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: var(--terracotta-dark);
+  margin-bottom: 0.5em;
+}
+
+.about p:last-child {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* --- Sections -------------------------------------------------------------- */
+
+.section {
+  padding: 72px 0;
+}
+
+.section-tinted {
+  background: var(--sand);
+}
+
+.section-sea {
+  background: var(--sea);
+  color: var(--white);
+}
+
+.section-sea h2 {
+  color: var(--white);
+}
+
+.section-subtitle {
+  color: var(--muted);
+  max-width: 40em;
+  font-size: 1.05rem;
+}
+
+/* --- Rooms ----------------------------------------------------------------- */
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin-top: 32px;
+}
+
+.room-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.room-art {
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+
+.room-art svg {
+  width: 150px;
+  height: 100px;
+}
+
+.room-zagara .room-art {
+  background: #e98b5f;
+}
+
+.room-maiolica .room-art {
+  background: url("/img/maiolica.svg") center / 48px 48px;
+}
+
+.room-mandorla .room-art {
+  background: #d7b48d;
+}
+
+.room-scirocco .room-art {
+  background: var(--sea);
+}
+
+.room-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.room-body p {
+  font-size: 0.95rem;
+}
+
+.room-meta {
+  color: var(--terracotta);
+  font-weight: 600;
+  font-size: 0.85rem !important;
+}
+
+.price {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+.price strong {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+/* --- Breakfast ------------------------------------------------------------- */
+
+.breakfast-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.pill {
+  display: inline-block;
+  background: var(--lemon);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.diet {
+  color: var(--sea-dark);
+  font-weight: 500;
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 28px 30px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.menu-list li {
+  position: relative;
+  padding: 10px 0 10px 34px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.menu-list li:last-child {
+  border-bottom: 0;
+}
+
+.menu-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lemon);
+  box-shadow: inset 0 0 0 4px var(--lemon-soft);
+}
+
+/* --- Location -------------------------------------------------------------- */
+
+.location-inner {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.address {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 600;
+}
+
+.address svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--terracotta);
+  margin-top: 2px;
+}
+
+.note {
+  background: var(--lemon-soft);
+  border-left: 4px solid var(--lemon);
+  padding: 12px 16px;
+  border-radius: 0 12px 12px 0;
+  font-size: 0.95rem;
+}
+
+.distances {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.distances li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--white);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+}
+
+.mins {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sea);
+  color: var(--white);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.distances strong,
+.distances small {
+  display: block;
+}
+
+.distances small {
+  color: var(--muted);
+}
+
+/* --- Contact & footer ------------------------------------------------------ */
+
+.contact-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.contact-card {
+  background: var(--sea-dark);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.contact-card a {
+  color: var(--lemon);
+}
+
+.label {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #a9c9e2;
+}
+
+.site-footer {
+  background: var(--ink);
+  color: #d9cfc6;
+  padding: 32px 0;
+  font-size: 0.9rem;
+}
+
+.site-footer a {
+  color: var(--lemon);
+}
+
+/* --- Chat widget ----------------------------------------------------------- */
+
+.chat-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--terracotta);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(158, 67, 41, 0.45);
+  transition: transform 0.2s ease;
+}
+
+.chat-fab svg {
+  width: 30px;
+  height: 30px;
+}
+
+.chat-fab::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lemon);
+  border: 2px solid var(--white);
+}
+
+.chat-fab:hover {
+  transform: scale(1.06);
+}
+
+.chat-open .chat-fab::after {
+  display: none;
+}
+
+.chat-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 100px;
+  z-index: 60;
+  width: min(390px, calc(100vw - 32px));
+  height: min(600px, calc(100dvh - 130px));
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(43, 36, 32, 0.28);
+  overflow: hidden;
+  animation: chat-in 0.22s ease-out;
+}
+
+.chat-panel[hidden] {
+  display: none;
+}
+
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--sea);
+  color: var(--white);
+}
+
+.chat-header h2 {
+  font-size: 1.1rem;
+  color: var(--white);
+  margin: 0;
+}
+
+.chat-header p {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.chat-avatar {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--terracotta);
+  display: grid;
+  place-items: center;
+}
+
+.chat-avatar svg {
+  width: 32px;
+  height: 32px;
+}
+
+.chat-close {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  font-size: 1.8rem;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.chat-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 6px rgba(43, 36, 32, 0.06);
+}
+
+.msg-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.msg-bot {
+  align-self: flex-start;
+  background: var(--white);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-user {
+  align-self: flex-end;
+  background: var(--terracotta);
+  color: var(--white);
+  border-bottom-right-radius: 4px;
+}
+
+.msg-handoff {
+  border-left: 4px solid var(--lemon);
+}
+
+.msg-error {
+  align-self: stretch;
+  max-width: 100%;
+  background: #fdecea;
+  color: #8a2a1a;
+  font-size: 0.9rem;
+}
+
+.sources {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+
+.sources summary {
+  cursor: pointer;
+  color: var(--sea);
+  font-weight: 600;
+}
+
+.sources ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.sources li {
+  background: var(--cream);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.sources strong,
+.sources span {
+  display: block;
+}
+
+.sources span {
+  color: var(--muted);
+}
+
+.handoff {
+  margin-top: 10px;
+  padding: 9px 16px;
+  font-size: 0.9rem;
+}
+
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px;
+}
+
+.typing .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.4;
+  animation: typing 1.2s infinite ease-in-out;
+}
+
+.typing .dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing .dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+.chat-suggestions {
+  padding: 0 16px 10px;
+}
+
+.chat-suggestions[hidden] {
+  display: none;
+}
+
+.chat-suggestions p {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  border: 1.5px solid var(--terracotta);
+  background: var(--white);
+  color: var(--terracotta-dark);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: 500 0.85rem var(--font-sans);
+  cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--terracotta);
+  color: var(--white);
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: 1rem var(--font-sans);
+  background: var(--cream);
+}
+
+.chat-form input:focus {
+  outline: none;
+  border-color: var(--sea);
+}
+
+.chat-send {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sea);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.chat-send svg {
+  width: 20px;
+  height: 20px;
+}
+
+.chat-send:disabled,
+.chip:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.chat-footer {
+  margin: 0;
+  padding: 4px 16px 10px;
+  background: var(--white);
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* --- Responsive ------------------------------------------------------------ */
+
+@media (max-width: 960px) {
+  .rooms-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .main-nav {
+    display: none;
+  }
+
+  .lang-switch {
+    margin-left: auto;
+  }
+
+  .hero {
+    padding-top: 32px;
+  }
+
+  .hero-inner,
+  .breakfast-inner,
+  .location-inner,
+  .contact-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .hero-art {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+
+  .rooms-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 52px 0;
+  }
+
+  /* Full-screen chat on phones */
+  .chat-panel {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .chat-open .chat-fab {
+    display: none;
+  }
+
+  .chat-fab {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

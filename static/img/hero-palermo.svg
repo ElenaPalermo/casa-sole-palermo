@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" width="520" height="440">
+  <defs>
+    <clipPath id="arch">
+      <path d="M40 440V200C40 95 140 20 260 20s220 75 220 180v240z"/>
+    </clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE9A8"/>
+      <stop offset="1" stop-color="#FFF6DD"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#arch)">
+    <rect width="520" height="440" fill="url(#sky)"/>
+
+    <!-- sun -->
+    <g transform="translate(350 125)">
+      <circle r="78" fill="#F2C94C" opacity="0.25"/>
+      <circle r="52" fill="#F2C94C"/>
+    </g>
+
+    <!-- Monte Pellegrino -->
+    <path d="M40 270C90 230 120 180 170 170s70 40 110 45 70-25 110-20 70 40 90 60v60H40z" fill="#E7B48C"/>
+
+    <!-- sea -->
+    <rect x="0" y="300" width="520" height="140" fill="#1F5F8B"/>
+    <g stroke="#7FB1D6" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8">
+      <path d="M70 330q12-8 24 0t24 0"/><path d="M300 345q12-8 24 0t24 0"/><path d="M400 322q10-7 20 0t20 0"/>
+    </g>
+
+    <!-- town -->
+    <g>
+      <rect x="40" y="235" width="70" height="75" fill="#F6E3C8"/>
+      <rect x="110" y="250" width="55" height="60" fill="#E9C9A3"/>
+      <!-- church with three red domes -->
+      <rect x="165" y="220" width="120" height="90" fill="#F3DCBC"/>
+      <g fill="#C0472B">
+        <path d="M178 220a17 17 0 0 1 34 0z"/>
+        <path d="M208 220a17 17 0 0 1 34 0z"/>
+        <path d="M238 220a17 17 0 0 1 34 0z"/>
+      </g>
+      <g fill="#C65D3B" opacity="0.55">
+        <path d="M185 250a7 7 0 0 1 14 0v22h-14z"/><path d="M218 250a7 7 0 0 1 14 0v22h-14z"/><path d="M251 250a7 7 0 0 1 14 0v22h-14z"/>
+      </g>
+      <!-- bell tower -->
+      <rect x="290" y="165" width="34" height="145" fill="#EBD0AE"/>
+      <path d="M287 165l20-26 20 26z" fill="#C65D3B"/>
+      <path d="M300 185a7 7 0 0 1 14 0v16h-14z" fill="#9E4329" opacity="0.6"/>
+      <rect x="324" y="245" width="70" height="65" fill="#F6E3C8"/>
+      <rect x="394" y="230" width="86" height="80" fill="#E9C9A3"/>
+      <!-- windows with shutters -->
+      <g fill="#1F5F8B" opacity="0.75">
+        <rect x="55" y="255" width="12" height="18" rx="2"/><rect x="82" y="255" width="12" height="18" rx="2"/>
+        <rect x="125" y="268" width="10" height="16" rx="2"/><rect x="340" y="262" width="12" height="18" rx="2"/>
+        <rect x="366" y="262" width="12" height="18" rx="2"/><rect x="410" y="248" width="12" height="18" rx="2"/>
+        <rect x="438" y="248" width="12" height="18" rx="2"/>
+      </g>
+      <!-- balcony with flowers -->
+      <rect x="404" y="276" width="56" height="4" fill="#9E4329"/>
+      <g fill="#E0558A"><circle cx="412" cy="272" r="4"/><circle cx="424" cy="270" r="4"/><circle cx="446" cy="272" r="4"/></g>
+    </g>
+
+    <!-- palm tree -->
+    <g transform="translate(118 300)">
+      <path d="M0 0C-2-40 4-80 14-112" stroke="#8A5A3B" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g fill="#4F7A3A">
+        <path d="M14-112c-30-6-48 6-58 22 22-10 40-12 58-22z"/>
+        <path d="M14-112c-20-22-42-24-56-18 22 2 40 8 56 18z"/>
+        <path d="M14-112c10-28 32-36 50-32-20 8-36 18-50 32z"/>
+        <path d="M14-112c28-4 48 10 54 28-18-14-36-20-54-28z"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- lemon branch (outside the arch, in front) -->
+  <g transform="translate(372 330)">
+    <path d="M110 70C80 40 50 20 0 10" stroke="#5B4632" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g fill="#4F7A3A">
+      <path d="M30 14c-6-20 6-34 22-38-2 18-8 30-22 38z"/>
+      <path d="M64 30c4-22 22-30 38-28-8 16-20 26-38 28z"/>
+      <path d="M50 22c-20 4-30 22-28 38 14-10 24-22 28-38z"/>
+    </g>
+    <g fill="#F2C94C" stroke="#D9A92A" stroke-width="2">
+      <ellipse cx="14" cy="34" rx="17" ry="22" transform="rotate(-20 14 34)"/>
+      <ellipse cx="80" cy="58" rx="15" ry="19" transform="rotate(15 80 58)"/>
+    </g>
+  </g>
+
+  <!-- arch frame -->
+  <path d="M40 440V200C40 95 140 20 260 20s220 75 220 180v240" fill="none" stroke="#C65D3B" stroke-width="6"/>
+</svg>
