@@ -53,6 +53,7 @@ gh repo view ElenaPalermo/casa-sole-palermo --web  # открыть репози
 | `fastembed` + `paraphrase-multilingual-MiniLM-L12-v2` | Работает локально без платного API и тяжёлого torch, понимает EN и IT |
 | Hugging Face Spaces | Бесплатно, поддерживает Docker, хватает памяти для модели эмбеддингов |
 | Mock-провайдер LLM | Демо и тесты работают без ключа и без расходов |
+| README на итальянском | Работу ищу в Италии, README прочитают итальянские работодатели (`progektstatus.md` остаётся на русском) |
 
 ---
 

@@ -1,20 +1,20 @@
-# Casa Sole Palermo — омниканальный FAQ-ассистент (RAG + LLM)
+# Casa Sole Palermo — assistente FAQ omnicanale (RAG + LLM)
 
-Умный ассистент для вымышленного B&B в Палермо: отвечает гостям по базе знаний в веб-чате и в WhatsApp, показывает источники ответа и честно передаёт вопрос хозяину, если не знает ответа.
+Un assistente intelligente per un B&B immaginario nel centro storico di Palermo: risponde alle domande degli ospiti sulla base della knowledge base, sia nella chat del sito web sia su WhatsApp, mostra le fonti di ogni risposta e, quando non conosce la risposta, lo dice onestamente e passa la domanda al proprietario.
 
-> ⚠️ **Демо-проект.** Casa Sole Palermo — вымышленный B&B, все данные придуманы. Проект создан для портфолио.
+> ⚠️ **Progetto dimostrativo.** Casa Sole Palermo è un B&B immaginario: tutti i dati sono inventati. Il progetto è stato realizzato come portfolio.
 
-🚧 Проект в разработке. Ход работы описан в [progektstatus.md](progektstatus.md).
+🚧 Progetto in fase di sviluppo.
 
-## Технологии (план)
+## Tecnologie (piano)
 
 - **Backend:** Python 3.12+, FastAPI, Pydantic v2
-- **RAG:** `fastembed` (мультиязычная модель эмбеддингов, локально, без torch) + векторный индекс на numpy
-- **LLM:** Anthropic Claude API (`claude-haiku-5-5`) + Mock-провайдер для работы без ключа
-- **Каналы:** веб-виджет чата (HTML/CSS/JS) и WhatsApp Business (Meta Cloud API)
-- **Качество и запуск:** pytest, ruff, GitHub Actions, Docker
-- **Хостинг:** Hugging Face Spaces (Docker)
+- **RAG:** `fastembed` (modello di embedding multilingue, eseguito in locale, senza torch) + indice vettoriale con numpy
+- **LLM:** Anthropic Claude API (`claude-haiku-5-5`) + provider Mock per funzionare anche senza chiave API
+- **Canali:** widget di chat web (HTML/CSS/JS) e WhatsApp Business (Meta Cloud API)
+- **Qualità e avvio:** pytest, ruff, GitHub Actions, Docker
+- **Hosting:** Hugging Face Spaces (Docker)
 
-## Лицензия
+## Licenza
 
 MIT
