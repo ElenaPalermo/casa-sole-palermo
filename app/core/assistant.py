@@ -57,8 +57,8 @@ class Assistant:
         """The single public entry point of the core."""
         # Answer in the language of the question; if unsure, in the language of the request.
         reply_lang = detect_language(req.text) or req.lang
-        # Search the knowledge base in the site/channel language: sources are shown in it.
-        results = self.retriever.retrieve(req.text, req.lang)
+        # Search the guide in the same language, so the sources match the answer.
+        results = self.retriever.retrieve(req.text, reply_lang)
         relevant = _one_per_section([r for r in results if r.score >= self.similarity_threshold])
 
         if not relevant:  # (a) nothing similar enough in the knowledge base

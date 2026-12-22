@@ -138,10 +138,16 @@ def test_long_snippet_is_shortened():
 
 
 def test_reply_language_follows_the_question():
-    """Italian question on the English site: handoff text in Italian, search in English."""
+    """Italian question on the English site: answer AND sources in Italian."""
     assistant, _, retriever = make([SearchResult(chunk=chunk(0), score=0.1)])
     reply = ask(assistant, "Organizzate matrimoni?", lang="en")
     assert reply.answer == HANDOFF_MESSAGES["it"]
+    assert retriever.calls[0][1] == "it"
+
+
+def test_unclear_question_language_searches_in_request_lang():
+    assistant, _, retriever = make([SearchResult(chunk=chunk(0), score=0.7)])
+    ask(assistant, "Wi-Fi?", lang="en")
     assert retriever.calls[0][1] == "en"
 
 
