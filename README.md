@@ -1,5 +1,7 @@
 # Casa Sole Palermo — assistente FAQ omnicanale (RAG + LLM)
 
+🇮🇹 **Italiano** · 🇬🇧 [English](README.en.md)
+
 [![CI](https://github.com/ElenaPalermo/casa-sole-palermo/actions/workflows/ci.yml/badge.svg)](https://github.com/ElenaPalermo/casa-sole-palermo/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 ![Coverage](https://img.shields.io/badge/coverage-%E2%89%A585%25-brightgreen)
@@ -179,7 +181,7 @@ casa-sole-palermo/
 ├── static/                    # sito e widget della chat (HTML, CSS, JS, SVG)
 ├── tests/                     # 202 test (pytest)
 ├── deploy/gcp-setup.sh        # configurazione iniziale di Google Cloud (una volta sola)
-├── docs/                      # screenshot, esempi di richieste WhatsApp
+├── docs/                      # screenshot, esempi WhatsApp, diario del progetto (in russo)
 ├── .github/workflows/ci.yml   # lint → test → Docker → deploy
 ├── Dockerfile
 └── docker-compose.yml
@@ -336,7 +338,7 @@ La configurazione iniziale è uno script da eseguire una sola volta in Cloud She
 **[Nome Cognome]** — sviluppatrice Python
 
 - GitHub: [@ElenaPalermo](https://github.com/ElenaPalermo)
-- LinkedIn: [profilo LinkedIn](https://www.linkedin.com/in/TODO)
+- LinkedIn: [elena-palermo-6581413aa](https://www.linkedin.com/in/elena-palermo-6581413aa)
 
 ## Crediti
 

@@ -19,7 +19,5 @@ htmlcov
 data
 tests
 docs
-PROMPT.md
-progektstatus.md
 Dockerfile
 docker-compose.yml
