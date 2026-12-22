@@ -1,0 +1,23 @@
+# One command:  docker compose up --build
+# Then open:    http://localhost:8000
+#
+# The project name keeps everything separate from other Docker projects on the
+# same machine: its own container, image and network (casa-sole-palermo_default).
+name: casa-sole-palermo
+
+services:
+  app:
+    build: .
+    image: casa-sole-palermo:latest
+    container_name: casa-sole-palermo
+    # Settings and secrets come from .env (optional: without it the Mock LLM is used).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      CORS_ORIGINS: http://localhost:${HOST_PORT:-8000}
+    # Only reachable from this computer. Another port: HOST_PORT=8080 docker compose up
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    restart: unless-stopped

@@ -61,3 +61,36 @@ jobs:
 
       - name: Run tests with coverage
         run: pytest --cov=app --cov-report=term-missing --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
+
+  docker:
+    name: Docker image builds and starts
+    runs-on: ubuntu-latest
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t casa-sole-palermo:ci .
+
+      - name: Start container and wait until healthy
+        run: |
+          docker run -d --name casa-ci -p 8000:8000 casa-sole-palermo:ci
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' casa-ci)
+            echo "health: $status"
+            [ "$status" = "healthy" ] && break
+            sleep 2
+          done
+          [ "$status" = "healthy" ] || { docker logs casa-ci; exit 1; }
+
+      - name: Smoke test
+        run: |
+          curl -fsS http://localhost:8000/health
+          curl -fsS -X POST http://localhost:8000/api/chat \
+            -H 'Content-Type: application/json' \
+            -d '{"message": "What time is breakfast?", "lang": "en"}' | grep -q '"answer"'
+          curl -fsS -o /dev/null http://localhost:8000/
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker logs casa-ci || true

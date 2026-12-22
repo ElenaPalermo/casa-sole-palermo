@@ -1,0 +1,25 @@
+# Keep the image small and secrets out of it.
+.env
+.env.*
+!.env.example
+.git
+.github
+.venv
+venv
+.idea
+.vscode
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+.cache
+data
+tests
+docs
+PROMPT.md
+progektstatus.md
+Dockerfile
+docker-compose.yml
