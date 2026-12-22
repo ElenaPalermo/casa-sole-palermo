@@ -82,9 +82,10 @@ def verify_webhook(
 def _check_signature(body: bytes, header: str | None, settings: Settings) -> None:
     secret = settings.whatsapp_app_secret
     if secret is None:
-        if settings.whatsapp_dry_run:
+        if settings.whatsapp_dry_run and settings.app_env == "development":
             return  # local demo without a Meta app: allowed, nothing is sent anyway
-        logger.error("WHATSAPP_APP_SECRET is not set: refusing unsigned webhook calls")
+        # On a public server unsigned calls could be used to spend LLM calls: refuse them.
+        logger.warning("WHATSAPP_APP_SECRET is not set: refusing unsigned webhook calls")
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Signature check not configured.")
     if not is_valid_signature(body, header, secret.get_secret_value()):
         logger.warning("WhatsApp webhook with an invalid signature")

@@ -130,6 +130,12 @@ def test_unsigned_calls_allowed_only_in_dry_run_demo():
     with TestClient(create_app(settings=real, assistant=FakeAssistant())) as c:
         assert c.post(URL, json=webhook(message())).status_code == 403
 
+    # Public demo server: dry-run, but production -> unsigned calls must not spend LLM calls.
+    public, assistant = make_client(app_env="production")
+    with public:
+        assert public.post(URL, json=webhook(message())).status_code == 403
+    assert assistant.requests == []
+
 
 # --- Parsing --------------------------------------------------------------------
 

@@ -94,3 +94,60 @@ jobs:
       - name: Show logs on failure
         if: failure()
         run: docker logs casa-ci || true
+
+  # Runs only on main, after all checks pass, and only once Google Cloud is set up
+  # (repository variables from deploy/gcp-setup.sh). No keys are stored in GitHub:
+  # GitHub proves its identity to Google with a short-lived token (OIDC).
+  deploy:
+    name: Deploy to Google Cloud Run
+    needs: [test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      REGION: europe-west1
+      SERVICE: casa-sole-palermo
+      IMAGE: europe-west1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/casa-sole/app:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push image
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      # Budget protection: at most 1 instance, scales to zero when idle,
+      # LLM_DAILY_LIMIT paid calls per day, then the free Mock answers.
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --image "$IMAGE" \
+            --region "$REGION" \
+            --service-account "casa-sole-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
+            --port 8000 \
+            --memory 1Gi --cpu 1 --cpu-boost \
+            --min-instances 0 --max-instances 1 \
+            --concurrency 20 --timeout 60 \
+            --allow-unauthenticated \
+            --set-env-vars "APP_ENV=production,LLM_PROVIDER=anthropic,LLM_DAILY_LIMIT=300,WHATSAPP_DRY_RUN=true" \
+            --set-secrets "ANTHROPIC_API_KEY=anthropic-api-key:latest" \
+            --quiet
+
+      - name: Smoke test
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
+          echo "Live at: $URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$URL/health"

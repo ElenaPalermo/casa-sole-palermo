@@ -15,7 +15,6 @@ services:
       - path: .env
         required: false
     environment:
-      APP_ENV: production
       CORS_ORIGINS: http://localhost:${HOST_PORT:-8000}
     # Only reachable from this computer. Another port: HOST_PORT=8080 docker compose up
     ports:
