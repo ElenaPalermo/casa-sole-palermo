@@ -9,6 +9,8 @@ Un assistente intelligente per un B&B immaginario nel centro storico di Palermo:
 
 > ⚠️ **Progetto dimostrativo.** Casa Sole Palermo è un B&B immaginario: tutti i dati sono inventati. Il progetto è stato realizzato come portfolio.
 
+**🌐 Demo online:** https://casa-sole-palermo-xtwois7nta-ew.a.run.app — apri la chat in basso a destra (oppure [vai direttamente alla chat](https://casa-sole-palermo-xtwois7nta-ew.a.run.app/#chat)). La prima risposta può richiedere 10–20 secondi: il server si "sveglia" quando arriva un visitatore.
+
 🚧 Progetto in fase di sviluppo.
 
 ## Tecnologie (piano)
@@ -18,7 +20,7 @@ Un assistente intelligente per un B&B immaginario nel centro storico di Palermo:
 - **LLM:** Anthropic Claude API (`claude-haiku-5-5`) + provider Mock per funzionare anche senza chiave API
 - **Canali:** widget di chat web (HTML/CSS/JS) e WhatsApp Business (Meta Cloud API)
 - **Qualità e avvio:** pytest, ruff, GitHub Actions, Docker
-- **Hosting:** Hugging Face Spaces (Docker)
+- **Hosting:** Google Cloud Run (Docker), deploy automatico da GitHub Actions
 
 ## Qualità
 

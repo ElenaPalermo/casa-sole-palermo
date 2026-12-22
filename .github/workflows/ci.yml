@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 3.12 runs in Docker / on Hugging Face, 3.13 is used locally.
+        # 3.12 runs in Docker / on Cloud Run, 3.13 is used locally.
         python-version: ["3.12", "3.13"]
     env:
       FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache/fastembed
