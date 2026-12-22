@@ -44,3 +44,12 @@ target-version = "py312"
 [tool.ruff.lint]
 # E/F: pycodestyle + pyflakes, I: import sorting, UP: modern syntax, B: common bugs
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.coverage.report]
+# CI fails if coverage drops below this (currently ~95%).
+fail_under = 85
+show_missing = true
+skip_covered = true
