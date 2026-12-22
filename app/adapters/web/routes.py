@@ -24,13 +24,28 @@ def get_app_settings(request: Request) -> Settings:
     return request.app.state.settings
 
 
+def client_ip(request: Request, trusted_hops: int) -> str:
+    """The guest's IP address, as seen by our own proxy.
+
+    X-Forwarded-For is "ip1, ip2, ...": each proxy APPENDS the address it saw.
+    The client can write anything at the start, so we count from the end:
+    with 1 trusted proxy (Cloud Run) the last entry is the real address.
+    """
+    if trusted_hops:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        hops = [part.strip() for part in forwarded.split(",") if part.strip()]
+        if len(hops) >= trusted_hops:
+            return hops[-trusted_hops]
+    return request.client.host if request.client else "unknown"
+
+
 def enforce_rate_limit(request: Request) -> None:
     limiter: RateLimiter = request.app.state.rate_limiter
-    # Behind a proxy, uvicorn --proxy-headers puts the real client IP here.
-    client_ip = request.client.host if request.client else "unknown"
-    wait = limiter.check(client_ip)
+    settings: Settings = request.app.state.settings
+    ip = client_ip(request, settings.trusted_proxy_hops)
+    wait = limiter.check(ip)
     if wait:
-        logger.warning("Rate limit exceeded for %s", client_ip)
+        logger.warning("Rate limit exceeded for %s", ip)
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many messages. Please wait a moment and try again.",

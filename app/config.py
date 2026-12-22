@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     max_message_length: int = Field(default=500, ge=1, le=2000)
     rate_limit_per_minute: int = Field(default=20, ge=1)
     cors_origins: str = "http://localhost:8000"  # comma-separated list
+    # How many proxies in front of the app append to X-Forwarded-For (Cloud Run: 1).
+    # 0 = use the direct connection address (local run).
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     # --- WhatsApp Business (Meta Cloud API) ---
     whatsapp_dry_run: bool = True

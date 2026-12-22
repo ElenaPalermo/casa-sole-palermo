@@ -142,7 +142,7 @@ jobs:
             --min-instances 0 --max-instances 1 \
             --concurrency 20 --timeout 60 \
             --allow-unauthenticated \
-            --set-env-vars "APP_ENV=production,LLM_PROVIDER=anthropic,LLM_DAILY_LIMIT=300,WHATSAPP_DRY_RUN=true" \
+            --set-env-vars "APP_ENV=production,TRUSTED_PROXY_HOPS=1,LLM_PROVIDER=anthropic,LLM_DAILY_LIMIT=300,WHATSAPP_DRY_RUN=true" \
             --set-secrets "ANTHROPIC_API_KEY=anthropic-api-key:latest" \
             --quiet
 

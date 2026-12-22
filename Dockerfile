@@ -10,11 +10,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     FASTEMBED_CACHE_PATH=/app/.cache/fastembed \
     HF_HUB_DISABLE_TELEMETRY=1 \
-    PORT=8000 \
-    # uvicorn trusts X-Forwarded-For from the hosting proxy (real guest IP for the rate limit)
-    FORWARDED_ALLOW_IPS="*"
+    PORT=8000
+# The real guest IP behind a hosting proxy is read by the app itself
+# (TRUSTED_PROXY_HOPS, see app/adapters/web/routes.py), not by uvicorn.
 
-# Non-root user. uid 1000 is also what Hugging Face Spaces uses.
+# Non-root user (uid 1000).
 RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 
@@ -42,4 +42,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"
 
 # exec: uvicorn becomes PID 1 and receives the stop signal from Docker directly.
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

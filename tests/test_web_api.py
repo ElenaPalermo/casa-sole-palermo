@@ -157,3 +157,46 @@ def test_rate_limiter_forgets_idle_clients():
     clock.now += 61
     limiter.check("new")
     assert len(limiter._hits) == 1
+
+
+# --- Real client IP behind a proxy ---------------------------------------------------
+
+
+def test_spoofed_forwarded_for_does_not_bypass_rate_limit():
+    """Cloud Run appends the real IP; a client-written first entry must be ignored."""
+    client, _ = make_client(rate_limit_per_minute=2, trusted_proxy_hops=1)
+    with client:
+        codes = [
+            client.post(
+                "/api/chat",
+                json={"message": "Hi"},
+                headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7"},
+            ).status_code
+            for i in range(3)
+        ]
+    assert codes == [200, 200, 429]
+
+
+def test_different_real_ips_have_separate_limits():
+    client, _ = make_client(rate_limit_per_minute=1, trusted_proxy_hops=1)
+    with client:
+        first = client.post(
+            "/api/chat", json={"message": "Hi"}, headers={"X-Forwarded-For": "1.1.1.1"}
+        )
+        other = client.post(
+            "/api/chat", json={"message": "Hi"}, headers={"X-Forwarded-For": "2.2.2.2"}
+        )
+    assert (first.status_code, other.status_code) == (200, 200)
+
+
+def test_forwarded_for_is_ignored_without_trusted_proxy():
+    """Local run: nobody adds the header for us, so it can't be trusted at all."""
+    client, _ = make_client(rate_limit_per_minute=1)
+    with client:
+        codes = [
+            client.post(
+                "/api/chat", json={"message": "Hi"}, headers={"X-Forwarded-For": f"9.9.9.{i}"}
+            ).status_code
+            for i in range(2)
+        ]
+    assert codes == [200, 429]
