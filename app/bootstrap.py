@@ -12,7 +12,7 @@ from app.core.assistant import Assistant
 from app.core.embeddings import FastEmbedEmbedder
 from app.core.ingest import build_index
 from app.core.interfaces import Embedder, LLMProvider
-from app.core.llm import FallbackLLMProvider, MockLLMProvider
+from app.core.llm import DailyBudgetLLMProvider, FallbackLLMProvider, MockLLMProvider
 from app.core.retrieval import Retriever
 from app.core.vector_store import NumpyVectorStore
 
@@ -32,7 +32,9 @@ def build_llm(settings: Settings) -> LLMProvider:
             max_tokens=settings.llm_max_tokens,
             timeout_seconds=settings.llm_timeout_seconds,
         )
-        return FallbackLLMProvider(primary=claude, fallback=MockLLMProvider())
+        # Budget protection: N paid calls per day, then (and on any API error) the free Mock.
+        budgeted = DailyBudgetLLMProvider(claude, daily_limit=settings.llm_daily_limit)
+        return FallbackLLMProvider(primary=budgeted, fallback=MockLLMProvider())
     return MockLLMProvider()
 
 

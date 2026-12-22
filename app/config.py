@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-haiku-5-5"
     llm_max_tokens: int = Field(default=400, ge=50, le=2000)
     llm_timeout_seconds: float = Field(default=20, gt=0)
+    llm_daily_limit: int = Field(default=300, ge=0)  # paid LLM calls per day (UTC)
 
     # --- Retrieval (RAG) ---
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"

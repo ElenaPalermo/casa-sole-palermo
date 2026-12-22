@@ -3,7 +3,7 @@ import pytest
 
 from app.bootstrap import build_llm, load_or_build_store
 from app.config import Settings
-from app.core.llm import FallbackLLMProvider, MockLLMProvider
+from app.core.llm import DailyBudgetLLMProvider, FallbackLLMProvider, MockLLMProvider
 from app.core.llm.claude import ClaudeProvider
 
 
@@ -25,14 +25,21 @@ def test_anthropic_without_key_falls_back_to_mock(caplog):
 
 def test_anthropic_with_key_is_wrapped_in_fallback():
     settings = Settings(
-        _env_file=None, llm_provider="anthropic", anthropic_api_key="sk-test", llm_max_tokens=250
+        _env_file=None,
+        llm_provider="anthropic",
+        anthropic_api_key="sk-test",
+        llm_max_tokens=250,
+        llm_daily_limit=50,
     )
     llm = build_llm(settings)
     assert isinstance(llm, FallbackLLMProvider)
-    assert isinstance(llm.primary, ClaudeProvider)
+    assert isinstance(llm.primary, DailyBudgetLLMProvider)
+    assert llm.primary.daily_limit == 50
+    claude = llm.primary.inner
+    assert isinstance(claude, ClaudeProvider)
     assert isinstance(llm.fallback, MockLLMProvider)
-    assert llm.primary.max_tokens == 250
-    assert llm.primary.model == "claude-haiku-5-5"
+    assert claude.max_tokens == 250
+    assert claude.model == "claude-haiku-5-5"
 
 
 class CountingEmbedder:
