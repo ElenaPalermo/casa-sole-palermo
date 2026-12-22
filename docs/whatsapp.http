@@ -1,0 +1,67 @@
+### WhatsApp webhook — manual checks (dry-run, local)
+# Works in VS Code (REST Client extension) and JetBrains IDEs (HTTP Client).
+# Start the server first:  uvicorn app.main:app --reload
+# With WHATSAPP_DRY_RUN=true and no WHATSAPP_APP_SECRET, unsigned calls are accepted
+# and nothing is sent to Meta: the response shows the reply that would be sent.
+
+@host = http://localhost:8000
+
+### 1. Webhook verification (what Meta does when you save the URL) -> returns 12345
+GET {{host}}/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=change-me&hub.challenge=12345
+
+### 2. Wrong verify token -> 403
+GET {{host}}/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=12345
+
+### 3. A guest writes in Italian -> answer + sources, in Italian
+POST {{host}}/webhooks/whatsapp
+Content-Type: application/json
+
+{
+  "object": "whatsapp_business_account",
+  "entry": [{
+    "id": "WABA_ID",
+    "changes": [{
+      "field": "messages",
+      "value": {
+        "messaging_product": "whatsapp",
+        "metadata": {"display_phone_number": "390000000000", "phone_number_id": "123"},
+        "contacts": [{"profile": {"name": "Giulia"}, "wa_id": "390000000001"}],
+        "messages": [{
+          "from": "390000000001",
+          "id": "wamid.demo-1",
+          "timestamp": "1766400000",
+          "type": "text",
+          "text": {"body": "Posso portare il cane?"}
+        }]
+      }
+    }]
+  }]
+}
+
+### 4. A voice note -> polite "text only" reply in IT + EN
+POST {{host}}/webhooks/whatsapp
+Content-Type: application/json
+
+{
+  "object": "whatsapp_business_account",
+  "entry": [{"id": "WABA_ID", "changes": [{"field": "messages", "value": {
+    "messaging_product": "whatsapp",
+    "messages": [{"from": "390000000001", "id": "wamid.demo-2", "timestamp": "1766400001",
+                  "type": "audio", "audio": {"id": "MEDIA_ID"}}]
+  }}]}]
+}
+
+### 5. Delivery receipt -> 200, nothing to answer
+POST {{host}}/webhooks/whatsapp
+Content-Type: application/json
+
+{
+  "object": "whatsapp_business_account",
+  "entry": [{"id": "WABA_ID", "changes": [{"field": "messages", "value": {
+    "messaging_product": "whatsapp",
+    "statuses": [{"id": "wamid.out-1", "status": "delivered", "recipient_id": "390000000001"}]
+  }}]}]
+}
+
+### Note: run request 3 twice -> the second time "processed": 0
+### (Meta can deliver the same message twice; the guest is answered once).

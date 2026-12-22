@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     whatsapp_app_secret: SecretStr | None = None
     whatsapp_access_token: SecretStr | None = None
     whatsapp_phone_number_id: str | None = None
-    whatsapp_graph_api_version: str = "v24.0"
+    whatsapp_graph_api_version: str = "v27.0"
 
     @field_validator(
         "anthropic_api_key", "whatsapp_app_secret", "whatsapp_access_token", mode="before"

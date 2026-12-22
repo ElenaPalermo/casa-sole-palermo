@@ -14,6 +14,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.adapters.web.rate_limit import RateLimiter
 from app.adapters.web.routes import router as web_router
+from app.adapters.whatsapp.routes import WhatsAppState
+from app.adapters.whatsapp.routes import router as whatsapp_router
 from app.bootstrap import build_assistant
 from app.config import Settings, get_settings
 from app.core.assistant import Assistant
@@ -50,6 +52,7 @@ def create_app(settings: Settings | None = None, assistant: Assistant | None = N
     app.state.assistant = assistant
     app.state.index_chunks = 0
     app.state.rate_limiter = RateLimiter(limit=settings.rate_limit_per_minute)
+    app.state.whatsapp = WhatsAppState(settings)
 
     app.add_middleware(
         CORSMiddleware,
@@ -58,6 +61,7 @@ def create_app(settings: Settings | None = None, assistant: Assistant | None = N
         allow_headers=["Content-Type"],
     )
     app.include_router(web_router)
+    app.include_router(whatsapp_router)
     # The site and the chat widget. Mounted last, so API routes and /docs take priority.
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
