@@ -335,7 +335,7 @@ The initial setup is a script you run once in Cloud Shell: [`deploy/gcp-setup.sh
 
 ## Author
 
-**[First Last]** — Python developer
+**Elena** — Python developer
 
 - GitHub: [@ElenaPalermo](https://github.com/ElenaPalermo)
 - LinkedIn: [elena-palermo-6581413aa](https://www.linkedin.com/in/elena-palermo-6581413aa)

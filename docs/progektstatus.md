@@ -631,12 +631,12 @@ $env:HOST_PORT=8080; docker compose up --build    # PowerShell
   - соавторство Claude в коммитах оставлено (решение: честность важнее).
 
 ### Созданные/изменённые файлы
-- `docs/interview-notes.md`
+- `docs/interview-notes.md` и `docs/interview-notes.docx`: личные файлы, хранятся только на моём компьютере (добавлены в `.gitignore`)
 - `README.en.md`, `README.md`
 - `docs/project-brief-ru.md` (перенесён), `docs/progektstatus.md` (перенесён)
 
 ### Как проверить
-- открыть `docs/interview-notes.md` на GitHub или локально;
+- открыть `docs/interview-notes.md` или `docs/interview-notes.docx` (Word) у себя на компьютере;
 - прочитать вслух рассказ за 1 минуту с таймером;
 - пройти 5-минутный сценарий с открытым демо.
 

@@ -335,7 +335,7 @@ La configurazione iniziale è uno script da eseguire una sola volta in Cloud She
 
 ## Autore
 
-**[Nome Cognome]** — sviluppatrice Python
+**Elena** — sviluppatrice Python
 
 - GitHub: [@ElenaPalermo](https://github.com/ElenaPalermo)
 - LinkedIn: [elena-palermo-6581413aa](https://www.linkedin.com/in/elena-palermo-6581413aa)
