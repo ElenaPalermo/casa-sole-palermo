@@ -40,7 +40,7 @@ def test_mock_without_context_returns_marker():
 class BrokenLLM:
     name = "broken"
 
-    def generate(self, question, context, lang):
+    def generate(self, question, context, lang, history=()):
         raise LLMError("API is down")
 
 
@@ -136,3 +136,39 @@ def test_claude_failure_falls_back_to_mock():
     claude, _ = make_claude(error=anthropic.APIConnectionError(request=REQUEST))
     llm = FallbackLLMProvider(primary=claude, fallback=MockLLMProvider())
     assert CHUNK_IT.text in llm.generate("q", [CHUNK_IT], "it")
+
+
+def test_claude_sends_history_before_the_new_question():
+    from app.core.models import Turn
+
+    provider, messages = make_claude(reply("10 euro a notte."))
+    history = [Turn(question="Posso portare il cane? <b>", answer="Sì, i cani sono benvenuti.")]
+    provider.generate("Quanto costa?", [CHUNK_IT], "it", history=history)
+
+    sent = messages.calls[0]["messages"]
+    assert [m["role"] for m in sent] == ["user", "assistant", "user"]
+    assert "Posso portare il cane? &lt;b&gt;" in sent[0]["content"]  # guest text is escaped
+    assert sent[0]["content"].startswith("<question>")
+    assert sent[1]["content"] == "Sì, i cani sono benvenuti."
+    assert CHUNK_IT.text in sent[2]["content"] and "Quanto costa?" in sent[2]["content"]
+    assert "Earlier messages" in messages.calls[0]["system"]
+
+
+def test_wrappers_pass_history_to_the_inner_provider():
+    from app.core.llm import DailyBudgetLLMProvider
+    from app.core.models import Turn
+
+    seen = []
+
+    class Spy:
+        name = "spy"
+
+        def generate(self, question, context, lang, history=()):
+            seen.append(list(history))
+            return "ok"
+
+    history = [Turn(question="q1", answer="a1")]
+    llm = FallbackLLMProvider(primary=DailyBudgetLLMProvider(Spy(), daily_limit=5), fallback=Spy())
+    llm.generate("q2", [CHUNK_IT], "it", history=history)
+    FallbackLLMProvider(primary=BrokenLLM(), fallback=Spy()).generate("q2", [], "it", history)
+    assert seen == [history, history]

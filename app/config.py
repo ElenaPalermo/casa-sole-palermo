@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     telegram_bot_token: SecretStr | None = None  # from @BotFather
     # Random string given to setWebhook; Telegram sends it back on every call.
     telegram_webhook_secret: SecretStr | None = None
+    # The hosts' chat with the bot (send /chatid to the bot to get it): handoff notifications.
+    telegram_hosts_chat_id: int | None = None
 
     @field_validator(
         "anthropic_api_key",
@@ -61,6 +63,7 @@ class Settings(BaseSettings):
         "whatsapp_access_token",
         "telegram_bot_token",
         "telegram_webhook_secret",
+        "telegram_hosts_chat_id",
         mode="before",
     )
     @classmethod

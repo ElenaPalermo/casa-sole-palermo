@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime
 
 from app.core.interfaces import LLMError, LLMProvider
-from app.core.models import Chunk, Lang
+from app.core.models import Chunk, Lang, Turn
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,13 @@ class DailyBudgetLLMProvider:
         if current != self._day:
             self._day, self._used = current, 0
 
-    def generate(self, question: str, context: Sequence[Chunk], lang: Lang) -> str:
+    def generate(
+        self,
+        question: str,
+        context: Sequence[Chunk],
+        lang: Lang,
+        history: Sequence[Turn] = (),
+    ) -> str:
         with self._lock:
             self._roll_over()
             if self._used >= self.daily_limit:
@@ -56,4 +62,4 @@ class DailyBudgetLLMProvider:
                 logger.warning(
                     "Daily LLM limit (%d) reached: Mock until tomorrow", self.daily_limit
                 )
-        return self.inner.generate(question, context, lang)
+        return self.inner.generate(question, context, lang, history)

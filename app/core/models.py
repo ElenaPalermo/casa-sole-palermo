@@ -1,7 +1,7 @@
 """Data models of the core.
 
 These are the only shapes that cross the boundary between the core and the
-channel adapters (web, WhatsApp). They know nothing about HTTP or channels.
+channel adapters (web, Telegram, WhatsApp). They know nothing about HTTP or channels.
 """
 
 from typing import Literal
@@ -68,3 +68,23 @@ class SearchResult(BaseModel):
 
     chunk: Chunk
     score: float
+
+
+class Turn(BaseModel):
+    """One question and its answer, remembered for follow-up questions."""
+
+    model_config = ConfigDict(frozen=True)
+
+    question: str
+    answer: str
+
+
+class Handoff(BaseModel):
+    """A question the assistant could not answer: the hosts should be told about it."""
+
+    model_config = ConfigDict(frozen=True)
+
+    question: str
+    lang: Lang
+    session_id: str | None = None
+    history: tuple[Turn, ...] = ()  # what the guest asked before, for context

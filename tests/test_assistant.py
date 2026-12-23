@@ -38,8 +38,10 @@ class RecordingLLM:
     def __init__(self, answer="Breakfast is from 8:00 to 10:30.", error=None):
         self.answer, self.error, self.calls = answer, error, []
 
-    def generate(self, question, context, lang):
-        self.calls.append({"question": question, "context": list(context), "lang": lang})
+    def generate(self, question, context, lang, history=()):
+        self.calls.append(
+            {"question": question, "context": list(context), "lang": lang, "history": list(history)}
+        )
         if self.error:
             raise self.error
         return self.answer

@@ -25,7 +25,7 @@ class PaidLLM:
     def __init__(self):
         self.calls = 0
 
-    def generate(self, question, context, lang):
+    def generate(self, question, context, lang, history=()):
         self.calls += 1
         return "paid answer"
 

@@ -7,8 +7,8 @@ from typing import Any
 import anthropic
 
 from app.core.interfaces import NO_ANSWER_MARKER, LLMError
-from app.core.models import Chunk, Lang
-from app.core.prompts import SYSTEM_PROMPT, build_user_prompt
+from app.core.models import Chunk, Lang, Turn
+from app.core.prompts import SYSTEM_PROMPT, build_messages
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,13 @@ class ClaudeProvider:
             api_key=api_key, timeout=timeout_seconds, max_retries=1
         )
 
-    def generate(self, question: str, context: Sequence[Chunk], lang: Lang) -> str:
+    def generate(
+        self,
+        question: str,
+        context: Sequence[Chunk],
+        lang: Lang,
+        history: Sequence[Turn] = (),
+    ) -> str:
         try:
             response = self._client.messages.create(
                 model=self.model,
@@ -41,7 +47,8 @@ class ClaudeProvider:
                 # Short grounded FAQ answers need no extended reasoning: faster and cheaper.
                 thinking={"type": "disabled"},
                 output_config={"effort": "low"},
-                messages=[{"role": "user", "content": build_user_prompt(question, context, lang)}],
+                # Earlier turns first, then the new question with its context.
+                messages=build_messages(question, context, lang, history),
             )
         except anthropic.AuthenticationError as exc:
             raise LLMError("invalid Anthropic API key") from exc

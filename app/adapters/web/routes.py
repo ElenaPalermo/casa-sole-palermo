@@ -70,7 +70,10 @@ def chat(
             detail=f"Message is too long (max {settings.max_message_length} characters).",
         )
     # Sync route: FastAPI runs it in a thread pool, so embedding + LLM calls don't block.
-    req = AssistantRequest(text=body.message, lang=body.lang, session_id=body.session_id)
+    # The prefix keeps web sessions apart from Telegram/WhatsApp ones: a website visitor
+    # must not be able to send "tg:12345" and continue somebody else's conversation.
+    session_id = f"web:{body.session_id}" if body.session_id else None
+    req = AssistantRequest(text=body.message, lang=body.lang, session_id=session_id)
     return assistant.answer_question(req)
 
 

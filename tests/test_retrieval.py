@@ -90,3 +90,33 @@ def test_covered_questions_are_above_threshold(retriever, question):
 )
 def test_off_topic_questions_are_below_threshold(retriever, question, lang):
     assert retriever.retrieve(question, lang)[0].score < THRESHOLD
+
+
+@pytest.mark.parametrize(
+    ("previous", "follow_up", "lang", "expected_file"),
+    [
+        ("Can I bring my dog?", "How much does it cost?", "en", "house-rules"),
+        ("What time is breakfast?", "Is it included?", "en", "breakfast"),
+        ("How do I get from the airport?", "How long does it take?", "en", "getting-here"),
+        ("Posso portare il cane?", "Quanto costa?", "it", "house-rules"),
+        ("A che ora è la colazione?", "È inclusa nel prezzo?", "it", "breakfast"),
+    ],
+)
+def test_follow_up_questions_find_the_previous_topic(
+    retriever, previous, follow_up, lang, expected_file
+):
+    """Conversation memory: the double search must find the section of the earlier topic."""
+    from app.core.assistant import Assistant
+    from app.core.memory import InMemoryConversationStore
+    from app.core.models import AssistantRequest
+    from tests.test_assistant import RecordingLLM
+
+    llm = RecordingLLM()
+    assistant = Assistant(
+        retriever, llm, similarity_threshold=0.25, memory=InMemoryConversationStore()
+    )
+    for text in (previous, follow_up):
+        assistant.answer_question(AssistantRequest(text=text, lang=lang, session_id="s"))
+
+    context = llm.calls[-1]["context"]
+    assert context[0].source_file == f"{lang}/{expected_file}.md"

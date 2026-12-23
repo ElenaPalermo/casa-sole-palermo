@@ -51,7 +51,15 @@ def test_chat_translates_request_for_the_core():
     with client:
         client.post("/api/chat", json={"message": "  Ciao!  ", "lang": "it", "session_id": "s1"})
     req = assistant.requests[0]
-    assert (req.text, req.lang, req.session_id) == ("Ciao!", "it", "s1")
+    # Prefixed, so a web visitor cannot pick a Telegram or WhatsApp session ("tg:123").
+    assert (req.text, req.lang, req.session_id) == ("Ciao!", "it", "web:s1")
+
+
+def test_chat_without_session_id_has_no_session():
+    client, assistant = make_client()
+    with client:
+        client.post("/api/chat", json={"message": "Hi"})
+    assert assistant.requests[0].session_id is None
 
 
 def test_lang_defaults_to_english():

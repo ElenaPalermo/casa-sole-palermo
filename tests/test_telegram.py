@@ -124,6 +124,13 @@ def test_long_question_is_cut_before_the_core(secured):
     assert len(assistant.requests[0].text) <= 500
 
 
+def test_chatid_command_returns_own_chat_id(secured):
+    client, assistant = secured
+    data = post(client, update("/chatid")).json()
+    assert assistant.requests == []
+    assert data["reply"]["payload"]["text"] == "Chat ID: <code>555</code>"
+
+
 @pytest.mark.parametrize(("command", "lang"), [("/start", "en"), ("/help", "it")])
 def test_commands_get_welcome_without_calling_the_core(secured, command, lang):
     client, assistant = secured

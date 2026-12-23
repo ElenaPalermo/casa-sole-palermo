@@ -32,7 +32,7 @@ class FakeVectorStore:
 class FakeLLM:
     name = "fake"
 
-    def generate(self, question: str, context: Sequence[Chunk], lang: Lang) -> str:
+    def generate(self, question: str, context: Sequence[Chunk], lang: Lang, history=()) -> str:
         return context[0].text if context else NO_ANSWER_MARKER
 
 

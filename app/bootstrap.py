@@ -1,18 +1,21 @@
 """Composition root: read the settings and assemble the core.
 
 This is the only place that knows which concrete implementations are used
-(Claude or Mock, numpy store, fastembed). Adapters call `build_assistant()`.
+(Claude or Mock, numpy store, fastembed, Telegram notifications). Adapters call `build_assistant()`.
 """
 
 import logging
 from pathlib import Path
 
+from app.adapters.telegram.client import TelegramClient
+from app.adapters.telegram.notifier import TelegramHandoffNotifier
 from app.config import Settings
 from app.core.assistant import Assistant
 from app.core.embeddings import FastEmbedEmbedder
 from app.core.ingest import build_index
-from app.core.interfaces import Embedder, LLMProvider
+from app.core.interfaces import Embedder, HandoffNotifier, LLMProvider
 from app.core.llm import DailyBudgetLLMProvider, FallbackLLMProvider, MockLLMProvider
+from app.core.memory import InMemoryConversationStore
 from app.core.retrieval import Retriever
 from app.core.vector_store import NumpyVectorStore
 
@@ -36,6 +39,13 @@ def build_llm(settings: Settings) -> LLMProvider:
         budgeted = DailyBudgetLLMProvider(claude, daily_limit=settings.llm_daily_limit)
         return FallbackLLMProvider(primary=budgeted, fallback=MockLLMProvider())
     return MockLLMProvider()
+
+
+def build_notifier(settings: Settings) -> HandoffNotifier | None:
+    """Handoff notifications go to the hosts' Telegram chat, if one is configured."""
+    if settings.telegram_hosts_chat_id is None:
+        return None
+    return TelegramHandoffNotifier(TelegramClient(settings), settings.telegram_hosts_chat_id)
 
 
 def load_or_build_store(settings: Settings, embedder: Embedder) -> NumpyVectorStore:
@@ -64,4 +74,6 @@ def build_assistant(settings: Settings) -> Assistant:
         retriever=Retriever(embedder, store, top_k=settings.retrieval_top_k),
         llm=llm,
         similarity_threshold=settings.similarity_threshold,
+        memory=InMemoryConversationStore(),
+        notifier=build_notifier(settings),
     )

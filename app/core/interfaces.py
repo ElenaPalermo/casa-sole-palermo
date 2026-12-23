@@ -10,7 +10,7 @@ from typing import Protocol, runtime_checkable
 
 import numpy as np
 
-from app.core.models import Chunk, Lang, SearchResult
+from app.core.models import Chunk, Handoff, Lang, SearchResult, Turn
 
 # The LLM must reply with exactly this marker when the context has no answer.
 NO_ANSWER_MARKER = "NO_ANSWER"
@@ -52,6 +52,36 @@ class LLMProvider(Protocol):
 
     name: str
 
-    def generate(self, question: str, context: Sequence[Chunk], lang: Lang) -> str:
-        """Return the answer text, or NO_ANSWER_MARKER if the context has no answer."""
+    def generate(
+        self,
+        question: str,
+        context: Sequence[Chunk],
+        lang: Lang,
+        history: Sequence[Turn] = (),
+    ) -> str:
+        """Return the answer text, or NO_ANSWER_MARKER if the context has no answer.
+
+        `history` holds the previous turns of the conversation (oldest first), so
+        follow-up questions like "and how much is it?" can be understood.
+        """
+        ...
+
+
+@runtime_checkable
+class ConversationStore(Protocol):
+    """Remembers the last turns of each conversation (session)."""
+
+    def history(self, session_id: str) -> list[Turn]:
+        """Return the remembered turns, oldest first (empty if unknown or expired)."""
+        ...
+
+    def add(self, session_id: str, turn: Turn) -> None: ...
+
+
+@runtime_checkable
+class HandoffNotifier(Protocol):
+    """Tells the hosts about a question the assistant could not answer."""
+
+    def notify(self, handoff: Handoff) -> None:
+        """Best effort: may drop the notification (e.g. rate limits), must not block long."""
         ...

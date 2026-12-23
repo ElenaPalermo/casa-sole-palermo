@@ -70,6 +70,9 @@ def _handle(msg: Incoming, state: TelegramState, assistant: Assistant) -> dict[s
 
     if msg.text is None:
         return client.send_text(msg.chat_id, UNSUPPORTED_MESSAGE)
+    if msg.text.split("@")[0] == "/chatid":
+        # Lets the hosts find the chat id for TELEGRAM_HOSTS_CHAT_ID. It is only their own id.
+        return client.send_text(msg.chat_id, f"Chat ID: <code>{msg.chat_id}</code>")
     if msg.text.startswith("/"):
         # /start (first contact), /help or any other command: the welcome text, no LLM call.
         return client.send_text(msg.chat_id, welcome_message(hint))
