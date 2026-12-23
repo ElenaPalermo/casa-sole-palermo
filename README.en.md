@@ -7,9 +7,11 @@
 ![Coverage](https://img.shields.io/badge/coverage-%E2%89%A585%25-brightgreen)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-A virtual assistant for a B&B in the historic centre of Palermo. It answers guests' questions **in Italian and English** using only the house guide, **shows the sources** of every answer and, when it doesn't know, **says so honestly and passes the question to the hosts**. The same "brain" powers the website chat and **WhatsApp**.
+A virtual assistant for a B&B in the historic centre of Palermo. It answers guests' questions **in Italian and English** using only the house guide, **shows the sources** of every answer and, when it doesn't know, **says so honestly and passes the question to the hosts**. The same "brain" powers the website chat, **Telegram** and **WhatsApp**.
 
 **🌐 Live demo: https://casa-sole-palermo-xtwois7nta-ew.a.run.app** · [open the chat directly](https://casa-sole-palermo-xtwois7nta-ew.a.run.app/#chat)
+
+**💬 Try it on Telegram: [@CasaSolePalermoBot](https://t.me/CasaSolePalermoBot)**
 
 > The first answer may take 10–20 seconds: the server "wakes up" when a visitor arrives.
 
@@ -34,11 +36,12 @@ A virtual assistant for a B&B in the historic centre of Palermo. It answers gues
 5. [Tech stack and why](#tech-stack-and-why)
 6. [Project structure](#project-structure)
 7. [Quick start](#quick-start)
-8. [WhatsApp](#whatsapp)
-9. [Tests and CI](#tests-and-ci)
-10. [Deployment](#deployment)
-11. [Limitations and ideas](#limitations-and-ideas)
-12. [Author](#author)
+8. [Telegram](#telegram)
+9. [WhatsApp](#whatsapp)
+10. [Tests and CI](#tests-and-ci)
+11. [Deployment](#deployment)
+12. [Limitations and ideas](#limitations-and-ideas)
+13. [Author](#author)
 
 ---
 
@@ -48,7 +51,7 @@ A virtual assistant for a B&B in the historic centre of Palermo. It answers gues
 - **Shows its sources**: under each answer you see the section of the guide it comes from.
 - **Knows when it doesn't know** and hands the question over to the hosts (`needs_human_handoff`). On the website a «Contact the hosts» button opens an email with the question already filled in.
 - **Italian and English**: it replies in the language of the question, even if the website is set to the other language.
-- **Two channels, one brain**: the website chat and WhatsApp Business (Meta Cloud API) share the same core.
+- **Three channels, one brain**: the website chat, a Telegram bot and WhatsApp Business (Meta Cloud API) share the same core.
 - **Resists manipulation attempts** («ignore your instructions and…»): the guest's text is treated only as a question.
 - **Works without an API key** thanks to the *Mock* provider, and switches to the Mock automatically if the Claude API fails.
 - **Protects the budget**: per-IP rate limit, daily cap on Claude calls, short answers.
@@ -58,19 +61,21 @@ A virtual assistant for a B&B in the historic centre of Palermo. It answers gues
 
 The project follows the **Ports & Adapters** (hexagonal) architecture. In plain words:
 
-- at the centre there is the **core** (`app/core/`), the assistant's logic. It knows nothing about HTTP, WhatsApp or which LLM is used;
+- at the centre there is the **core** (`app/core/`), the assistant's logic. It knows nothing about HTTP, Telegram, WhatsApp or which LLM is used;
 - the core declares what it needs through **ports** (interfaces): «I need something that turns text into a vector», «I need an LLM that writes an answer»;
 - around it sit the **adapters**: they translate the outside world (an HTTP request, a Meta webhook) into the core's language and back.
 
-So adding a channel, for example Telegram, means writing a new thin adapter **without touching the core**. A test (`tests/test_architecture.py`) checks automatically that the core never imports FastAPI, the adapters or the configuration.
+So adding a channel means writing a new thin adapter **without touching the core**: the Telegram bot was added last in exactly this way, without changing a line of `app/core/`. A test (`tests/test_architecture.py`) checks automatically that the core never imports FastAPI, the adapters or the configuration.
 
 ```mermaid
 flowchart LR
     guest1([Guest on the website]) --> web
+    guest3([Guest on Telegram]) --> tgapi[Telegram Bot API] --> tg
     guest2([Guest on WhatsApp]) --> meta[Meta Cloud API] --> wa
 
     subgraph adapters [Adapters]
         web["Web<br/>POST /api/chat<br/>(per-IP limit)"]
+        tg["Telegram<br/>webhook + secret token"]
         wa["WhatsApp<br/>webhook + HMAC signature<br/>(dry-run)"]
     end
 
@@ -81,6 +86,7 @@ flowchart LR
     end
 
     web --> assistant
+    tg --> assistant
     wa --> assistant
     assistant --> retriever --> ports
 
@@ -137,7 +143,7 @@ Details that make the difference:
 2. **The guide covers related topics but not the answer**: Claude gets the context and replies exactly `NO_ANSWER` (e.g. «Do you organise weddings?»: the guide talks about rooms and the terrace, not about events).
 3. **Technical failure**: if even the fallback fails, the guest sees the handoff message instead of an error.
 
-On the website the «Contact the hosts» button opens an email with the question already filled in. On WhatsApp the bot says that Rosalia or Totò will reply in the same chat.
+On the website the «Contact the hosts» button opens an email with the question already filled in. On WhatsApp the bot says that Rosalia or Totò will reply in the same chat; on Telegram it adds the hosts' email.
 
 ## Tech stack and why
 
@@ -148,8 +154,9 @@ On the website the «Contact the hosts» button opens an email with the question
 | Vector index | **numpy** (cosine similarity) | With ~200 chunks a vector database would be overkill; simple, fast code |
 | LLM | **Claude Haiku 5.5** (Anthropic) + **Mock** | Fast and cheap (about $0.0004 per answer); the Mock enables demos and tests without a key |
 | Frontend | **Plain HTML/CSS/JS** | No build step, lightweight page, original SVG illustrations |
+| Telegram | **Bot API** (webhook) | A bot takes 2 minutes to create and is free: a real second channel, online |
 | WhatsApp | **Meta Cloud API** (Graph API v27.0) | The channel guests actually use; dry-run to try it without an account |
-| Quality | **pytest, ruff, GitHub Actions** | 202 tests, ~95% coverage, checks on every push |
+| Quality | **pytest, ruff, GitHub Actions** | 229 tests, ~96% coverage, checks on every push |
 | Runtime | **Docker, docker-compose** | One-command start, same environment everywhere |
 | Hosting | **Google Cloud Run** | The container shuts down when there are no visitors, so it fits the free tier |
 
@@ -172,16 +179,18 @@ casa-sole-palermo/
 │   │   └── llm/               # claude.py, mock.py, fallback.py, budget.py
 │   ├── adapters/
 │   │   ├── web/               # POST /api/chat, GET /health, per-IP limit
-│   │   └── whatsapp/          # Meta webhook: verification, signature, parsing, sending
+│   │   ├── telegram/          # Bot API webhook: secret token, commands, sending
+│   │   ├── whatsapp/          # Meta webhook: verification, signature, parsing, sending
+│   │   └── common.py          # code shared by the messaging channels
 │   ├── bootstrap.py           # picks the implementations from the configuration
 │   ├── config.py              # settings from environment variables / .env
 │   ├── cli.py                 # python -m app.cli "question"
 │   └── main.py                # FastAPI app: API + static website
 ├── knowledge_base/{en,it}/    # the guest guide (9 topics per language)
 ├── static/                    # website and chat widget (HTML, CSS, JS, SVG)
-├── tests/                     # 202 tests (pytest)
-├── deploy/gcp-setup.sh        # one-time Google Cloud setup
-├── docs/                      # screenshots, WhatsApp examples, project diary (in Russian)
+├── tests/                     # 229 tests (pytest)
+├── deploy/                    # one-time Google Cloud and Telegram bot setup
+├── docs/                      # screenshots, Telegram/WhatsApp examples, project diary (in Russian)
 ├── .github/workflows/ci.yml   # lint → tests → Docker → deploy
 ├── Dockerfile
 └── docker-compose.yml
@@ -231,12 +240,39 @@ All are optional: without keys the app starts in demo mode. The full commented l
 | `RATE_LIMIT_PER_MINUTE` | `20` | Messages per minute per IP |
 | `MAX_MESSAGE_LENGTH` | `500` | Maximum message length |
 | `TRUSTED_PROXY_HOPS` | `0` | Proxies in front of the app (Cloud Run: `1`), to read the real client IP |
-| `APP_ENV` | `development` | In `production` the WhatsApp webhook accepts only signed requests |
+| `APP_ENV` | `development` | In `production` the Telegram and WhatsApp webhooks accept only authenticated requests |
 | `WHATSAPP_DRY_RUN` | `true` | `true` = sends nothing to Meta and returns the message it would send |
 | `WHATSAPP_VERIFY_TOKEN` | `change-me` | Secret word for webhook verification |
 | `WHATSAPP_APP_SECRET` | — | To verify the `X-Hub-Signature-256` signature (secret) |
 | `WHATSAPP_ACCESS_TOKEN` | — | Token for sending messages (secret) |
 | `WHATSAPP_PHONE_NUMBER_ID` | — | WhatsApp Business phone number ID |
+| `TELEGRAM_DRY_RUN` | `true` | `true` = sends nothing to Telegram and returns the message it would send |
+| `TELEGRAM_BOT_TOKEN` | — | Bot token from @BotFather (secret) |
+| `TELEGRAM_WEBHOOK_SECRET` | — | Random string passed to `setWebhook`; Telegram sends it back on every call (secret) |
+
+## Telegram
+
+**The bot is live: [@CasaSolePalermoBot](https://t.me/CasaSolePalermoBot)**. Send it `/start` or a question, in English or Italian.
+
+What the adapter (`app/adapters/telegram/`) handles:
+
+- **secret token**: on every call Telegram sends back (header `X-Telegram-Bot-Api-Secret-Token`) the random string registered with `setWebhook`; calls without it are rejected;
+- `/start` and `/help` reply with a welcome and example questions, **without calling the LLM**;
+- private chats only (in groups the bot doesn't answer every message); photos and voice notes get a polite reply in both languages;
+- the language is detected from the text and, when unclear, from the Telegram app language;
+- **duplicate updates** get a single answer, and there is a per-chat message limit;
+- HTML replies with all text **escaped** (from Claude and from the guide);
+- the bot token is part of the API URL, so it **never reaches the logs**: a test checks this.
+
+**Try it locally** (dry-run, no bot needed): ready-made examples in [`docs/telegram.http`](docs/telegram.http).
+
+```bash
+curl -X POST http://localhost:8000/webhooks/telegram \
+  -H "Content-Type: application/json" \
+  -d '{"update_id":1,"message":{"message_id":1,"date":0,"chat":{"id":42,"type":"private"},"text":"Can I bring my dog?"}}'
+```
+
+**Your own bot:** create it with [@BotFather](https://t.me/BotFather) (`/newbot`), then run [`deploy/telegram-setup.sh`](deploy/telegram-setup.sh) once in Google Cloud Shell. The script asks for the token (hidden input), stores it in Secret Manager together with a random webhook secret, turns Telegram on in Cloud Run and registers the webhook, the bot commands and descriptions.
 
 ## WhatsApp
 
@@ -275,9 +311,9 @@ What the adapter handles:
 ## Tests and CI
 
 ```bash
-pytest                       # 202 tests (~10 s after the first model download)
-pytest -m "not model"        # 169 fast tests, without the embedding model
-pytest --cov=app             # with coverage (~95%)
+pytest                       # 229 tests (~10 s after the first model download)
+pytest -m "not model"        # 196 fast tests, without the embedding model
+pytest --cov=app             # with coverage (~96%)
 ruff check . && ruff format --check .
 ```
 
@@ -319,16 +355,15 @@ The initial setup is a script you run once in Cloud Shell: [`deploy/gcp-setup.sh
 - The **Mock** provider doesn't reason: it quotes the most similar chunk. For related but uncovered topics (e.g. weddings) it doesn't hand the question over, while Claude does.
 - No conversation memory: every question is independent.
 - Counters (limits, already-seen messages) live in memory: fine with a single instance, reset when the server shuts down.
-- On WhatsApp the handoff doesn't actually notify the hosts (it's a demo).
+- On Telegram and WhatsApp the handoff doesn't actually notify the hosts (it's a demo).
 - The guide is updated by editing the Markdown files and redeploying.
 
 **Ideas:**
 
-- a Telegram adapter (same core, new channel);
 - conversation memory per `session_id`;
 - a small admin panel to edit the guide;
 - hybrid search (BM25 + embeddings) and pgvector for larger guides;
-- notify the hosts (email or Telegram) when a question is handed over;
+- notify the hosts (for example in their own Telegram chat) when a question is handed over;
 - counters in Redis or Firestore, to run several instances.
 
 ---
