@@ -6,9 +6,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from app.adapters.common import RecentIds
 from app.adapters.whatsapp.client import WhatsAppClient
 from app.adapters.whatsapp.formatting import UNSUPPORTED_MESSAGE, format_reply
-from app.adapters.whatsapp.routes import RecentIds
 from app.adapters.whatsapp.schemas import WebhookPayload, extract_messages
 from app.adapters.whatsapp.signature import SIGNATURE_HEADER, is_valid_signature, sign
 from app.config import Settings

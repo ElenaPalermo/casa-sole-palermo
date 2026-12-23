@@ -1,0 +1,48 @@
+# Telegram webhook: example requests for a local run in dry-run mode
+# (APP_ENV=development, TELEGRAM_DRY_RUN=true, no TELEGRAM_WEBHOOK_SECRET).
+# Works with the VS Code "REST Client" extension or JetBrains HTTP Client.
+# The response shows the message that would be sent ("reply").
+
+@host = http://localhost:8000
+
+### 1. /start: welcome text in the language of the Telegram app (no LLM call)
+POST {{host}}/webhooks/telegram
+Content-Type: application/json
+
+{"update_id": 1, "message": {"message_id": 1, "date": 1766400000,
+ "chat": {"id": 42, "type": "private"},
+ "from": {"id": 42, "is_bot": false, "first_name": "Guest", "language_code": "it"},
+ "text": "/start"}}
+
+### 2. A question in Italian: answer and sources in Italian
+POST {{host}}/webhooks/telegram
+Content-Type: application/json
+
+{"update_id": 2, "message": {"message_id": 2, "date": 1766400000,
+ "chat": {"id": 42, "type": "private"},
+ "from": {"id": 42, "is_bot": false, "first_name": "Guest", "language_code": "en"},
+ "text": "Posso portare il cane?"}}
+
+### 3. The same update again (Telegram may resend): "processed": 0
+POST {{host}}/webhooks/telegram
+Content-Type: application/json
+
+{"update_id": 2, "message": {"message_id": 2, "date": 1766400000,
+ "chat": {"id": 42, "type": "private"},
+ "text": "Posso portare il cane?"}}
+
+### 4. A voice note: polite reply in both languages
+POST {{host}}/webhooks/telegram
+Content-Type: application/json
+
+{"update_id": 3, "message": {"message_id": 3, "date": 1766400000,
+ "chat": {"id": 42, "type": "private"},
+ "voice": {"file_id": "demo", "duration": 3}}}
+
+### 5. A message in a group chat: ignored ("processed": 0)
+POST {{host}}/webhooks/telegram
+Content-Type: application/json
+
+{"update_id": 4, "message": {"message_id": 4, "date": 1766400000,
+ "chat": {"id": -100, "type": "group"},
+ "text": "What time is breakfast?"}}

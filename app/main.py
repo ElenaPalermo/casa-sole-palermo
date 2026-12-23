@@ -12,6 +12,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app.adapters.telegram.routes import TelegramState
+from app.adapters.telegram.routes import router as telegram_router
 from app.adapters.web.rate_limit import RateLimiter
 from app.adapters.web.routes import router as web_router
 from app.adapters.whatsapp.routes import WhatsAppState
@@ -53,6 +55,7 @@ def create_app(settings: Settings | None = None, assistant: Assistant | None = N
     app.state.index_chunks = 0
     app.state.rate_limiter = RateLimiter(limit=settings.rate_limit_per_minute)
     app.state.whatsapp = WhatsAppState(settings)
+    app.state.telegram = TelegramState(settings)
 
     app.add_middleware(
         CORSMiddleware,
@@ -62,6 +65,7 @@ def create_app(settings: Settings | None = None, assistant: Assistant | None = N
     )
     app.include_router(web_router)
     app.include_router(whatsapp_router)
+    app.include_router(telegram_router)
     # The site and the chat widget. Mounted last, so API routes and /docs take priority.
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app

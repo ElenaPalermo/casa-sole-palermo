@@ -1,7 +1,7 @@
 """Application settings, read from environment variables and the .env file.
 
 Lives outside app/core on purpose: it also contains channel settings
-(CORS, WhatsApp) that the core must not know about.
+(CORS, WhatsApp, Telegram) that the core must not know about.
 """
 
 from functools import lru_cache
@@ -49,8 +49,19 @@ class Settings(BaseSettings):
     whatsapp_phone_number_id: str | None = None
     whatsapp_graph_api_version: str = "v27.0"
 
+    # --- Telegram (Bot API) ---
+    telegram_dry_run: bool = True
+    telegram_bot_token: SecretStr | None = None  # from @BotFather
+    # Random string given to setWebhook; Telegram sends it back on every call.
+    telegram_webhook_secret: SecretStr | None = None
+
     @field_validator(
-        "anthropic_api_key", "whatsapp_app_secret", "whatsapp_access_token", mode="before"
+        "anthropic_api_key",
+        "whatsapp_app_secret",
+        "whatsapp_access_token",
+        "telegram_bot_token",
+        "telegram_webhook_secret",
+        mode="before",
     )
     @classmethod
     def _empty_secret_is_none(cls, value: object) -> object:

@@ -131,8 +131,16 @@ jobs:
 
       # Budget protection: at most 1 instance, scales to zero when idle,
       # LLM_DAILY_LIMIT paid calls per day, then the free Mock answers.
+      # Telegram stays in dry-run until deploy/telegram-setup.sh has created its secrets
+      # and the repository variable TELEGRAM_ENABLED is set to true.
       - name: Deploy to Cloud Run
         run: |
+          ENV_VARS="APP_ENV=production,TRUSTED_PROXY_HOPS=1,LLM_PROVIDER=anthropic,LLM_DAILY_LIMIT=300,WHATSAPP_DRY_RUN=true"
+          SECRETS="ANTHROPIC_API_KEY=anthropic-api-key:latest"
+          if [ "${{ vars.TELEGRAM_ENABLED }}" = "true" ]; then
+            ENV_VARS="$ENV_VARS,TELEGRAM_DRY_RUN=false"
+            SECRETS="$SECRETS,TELEGRAM_BOT_TOKEN=telegram-bot-token:latest,TELEGRAM_WEBHOOK_SECRET=telegram-webhook-secret:latest"
+          fi
           gcloud run deploy "$SERVICE" \
             --image "$IMAGE" \
             --region "$REGION" \
@@ -142,8 +150,8 @@ jobs:
             --min-instances 0 --max-instances 1 \
             --concurrency 20 --timeout 60 \
             --allow-unauthenticated \
-            --set-env-vars "APP_ENV=production,TRUSTED_PROXY_HOPS=1,LLM_PROVIDER=anthropic,LLM_DAILY_LIMIT=300,WHATSAPP_DRY_RUN=true" \
-            --set-secrets "ANTHROPIC_API_KEY=anthropic-api-key:latest" \
+            --set-env-vars "$ENV_VARS" \
+            --set-secrets "$SECRETS" \
             --quiet
 
       - name: Smoke test

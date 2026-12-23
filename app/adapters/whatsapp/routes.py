@@ -2,8 +2,6 @@
 
 import hmac
 import logging
-import threading
-from collections import deque
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -11,6 +9,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from app.adapters.common import RecentIds
 from app.adapters.web.rate_limit import RateLimiter
 from app.adapters.whatsapp.client import WhatsAppClient
 from app.adapters.whatsapp.formatting import UNSUPPORTED_MESSAGE, format_reply
@@ -24,25 +23,6 @@ from app.core.models import MAX_QUESTION_LENGTH, AssistantRequest
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/webhooks/whatsapp", tags=["whatsapp"])
-
-
-class RecentIds:
-    """Remembers the last N message ids. Meta may deliver the same message twice."""
-
-    def __init__(self, size: int = 1000) -> None:
-        self._order: deque[str] = deque(maxlen=size)
-        self._seen: set[str] = set()
-        self._lock = threading.Lock()
-
-    def is_new(self, message_id: str) -> bool:
-        with self._lock:
-            if message_id in self._seen:
-                return False
-            if len(self._order) == self._order.maxlen:
-                self._seen.discard(self._order[0])  # the oldest id is about to drop out
-            self._order.append(message_id)
-            self._seen.add(message_id)
-            return True
 
 
 class WhatsAppState:
