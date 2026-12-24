@@ -51,6 +51,8 @@ Un assistente virtuale per un B&B nel centro storico di Palermo: risponde alle d
 - **Mostra le fonti**: sotto ogni risposta c'è la sezione della guida da cui è presa.
 - **Riconosce quando non sa** e passa la domanda ai proprietari (`needs_human_handoff`). Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la domanda già scritta.
 - **Italiano e inglese**: risponde nella lingua della domanda, anche se il sito è nell'altra lingua.
+- **Ricorda la conversazione**: capisce domande di seguito come «E quanto costa?» dopo «Posso portare il cane?».
+- **Avvisa davvero i proprietari**: quando passa una domanda, Rosalia e Totò ricevono un messaggio su Telegram.
 - **Tre canali, un solo cervello**: la chat del sito, un bot Telegram e WhatsApp Business (Meta Cloud API) usano lo stesso nucleo.
 - **Resiste ai tentativi di manipolazione** («ignora le istruzioni e…»): la domanda dell'ospite è trattata solo come una domanda.
 - **Funziona anche senza chiave API** grazie al provider *Mock*, e passa al Mock da solo se l'API di Claude non risponde.
@@ -134,6 +136,7 @@ Dettagli che fanno la differenza:
 - **Frammenti piccoli, contesto grande** (*small-to-big*): la ricerca avviene su frammenti di ~40 parole, perché il modello di embedding legge al massimo 128 token. All'LLM però arriva **l'intera sezione** della guida, così non perde dettagli come l'orario esatto.
 - **Soglia misurata, non inventata**: su 39 domande di prova la sezione giusta è tra le prime 3 nel 100% dei casi e al primo posto in 37 casi su 39. Le domande fuori tema ottengono punteggi tra 0,13 e 0,28. Da qui la soglia 0,25.
 - **Il modello di embedding gira in locale** (ONNX, senza GPU né PyTorch): le ricerche non costano nulla.
+- **Memoria della conversazione con doppia ricerca**: il nucleo ricorda le ultime 3 domande e risposte di ogni sessione (per 30 minuti) e le passa a Claude come messaggi precedenti. La guida si cerca due volte, con la sola domanda e con «domanda precedente + domanda», e si tengono i punteggi migliori. Misurato con il modello reale: «How much does it cost?» da sola ottiene 0,3–0,4 su sezioni sbagliate, insieme a «Can I bring my dog?» trova la sezione sugli animali con 0,56.
 
 ## Quando passa la domanda ai proprietari
 
@@ -144,6 +147,8 @@ Dettagli che fanno la differenza:
 3. **Errore tecnico**: se fallisce anche il fallback, l'ospite non vede un errore ma il messaggio di passaggio.
 
 Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la domanda già compilata. Su WhatsApp il bot scrive che Rosalia o Totò risponderanno nella stessa chat; su Telegram aggiunge l'email dei proprietari.
+
+**Notifica ai proprietari.** Da qualsiasi canale, il nucleo chiama la porta `HandoffNotifier` (non sa che è Telegram) e i proprietari ricevono nella loro chat Telegram un messaggio con il canale, la lingua, la domanda e quello che l'ospite aveva chiesto prima. ID e numeri di telefono sono mascherati. La demo è pubblica, quindi c'è un limite: una notifica per conversazione ogni 10 minuti e al massimo 30 al giorno. Se la notifica fallisce, l'ospite riceve comunque la sua risposta.
 
 ## Tecnologie e perché
 
@@ -156,7 +161,7 @@ Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la
 | Frontend | **HTML/CSS/JS puro** | Nessuna build, pagina leggera, illustrazioni SVG originali |
 | Telegram | **Bot API** (webhook) | Il bot si crea in 2 minuti e gratis: un vero secondo canale, online |
 | WhatsApp | **Meta Cloud API** (Graph API v27.0) | Il canale che gli ospiti usano davvero; dry-run per provarlo senza account |
-| Qualità | **pytest, ruff, GitHub Actions** | 229 test, copertura ~96%, controlli a ogni push |
+| Qualità | **pytest, ruff, GitHub Actions** | 259 test, copertura ~97%, controlli a ogni push |
 | Esecuzione | **Docker, docker-compose** | Avvio con un comando, stesso ambiente ovunque |
 | Hosting | **Google Cloud Run** | Il contenitore si spegne quando non ci sono visitatori, quindi rientra nel piano gratuito |
 
@@ -176,10 +181,11 @@ casa-sole-palermo/
 │   │   ├── ingest.py          # python -m app.core.ingest → costruisce l'indice
 │   │   ├── language.py        # rilevamento IT / EN
 │   │   ├── prompts.py         # prompt di sistema e messaggi di handoff
+│   │   ├── memory.py          # memoria della conversazione (ultimi 3 scambi, 30 min)
 │   │   └── llm/               # claude.py, mock.py, fallback.py, budget.py
 │   ├── adapters/
 │   │   ├── web/               # POST /api/chat, GET /health, limite per IP
-│   │   ├── telegram/          # webhook Bot API: token segreto, comandi, invio
+│   │   ├── telegram/          # webhook Bot API, comandi, invio, notifiche ai proprietari
 │   │   ├── whatsapp/          # webhook Meta: verifica, firma, parsing, invio
 │   │   └── common.py          # codice comune ai canali di messaggistica
 │   ├── bootstrap.py           # sceglie le implementazioni in base alla configurazione
@@ -188,7 +194,7 @@ casa-sole-palermo/
 │   └── main.py                # app FastAPI: API + sito statico
 ├── knowledge_base/{en,it}/    # la guida per gli ospiti (9 temi per lingua)
 ├── static/                    # sito e widget della chat (HTML, CSS, JS, SVG)
-├── tests/                     # 229 test (pytest)
+├── tests/                     # 259 test (pytest)
 ├── deploy/                    # configurazione iniziale di Google Cloud e del bot Telegram
 ├── docs/                      # screenshot, esempi Telegram/WhatsApp, diario del progetto (in russo)
 ├── .github/workflows/ci.yml   # lint → test → Docker → deploy
@@ -249,6 +255,7 @@ Sono tutte facoltative: senza chiavi l'app parte in modalità demo. L'elenco com
 | `TELEGRAM_DRY_RUN` | `true` | `true` = non invia nulla a Telegram e restituisce il messaggio che invierebbe |
 | `TELEGRAM_BOT_TOKEN` | — | Token del bot da @BotFather (segreto) |
 | `TELEGRAM_WEBHOOK_SECRET` | — | Stringa casuale passata a `setWebhook`; Telegram la rimanda a ogni chiamata (segreto) |
+| `TELEGRAM_HOSTS_CHAT_ID` | — | Chat dei proprietari per le notifiche (si ottiene scrivendo `/chatid` al bot); vuoto = notifiche spente |
 
 ## Telegram
 
@@ -257,7 +264,7 @@ Sono tutte facoltative: senza chiavi l'app parte in modalità demo. L'elenco com
 Cosa gestisce l'adattatore (`app/adapters/telegram/`):
 
 - **token segreto**: Telegram rimanda in ogni chiamata (header `X-Telegram-Bot-Api-Secret-Token`) la stringa casuale registrata con `setWebhook`; le chiamate senza token vengono rifiutate;
-- `/start` e `/help` rispondono con un benvenuto ed esempi di domande, **senza chiamare l'LLM**;
+- `/start` e `/help` rispondono con un benvenuto ed esempi di domande, **senza chiamare l'LLM**; `/chatid` restituisce l'ID della propria chat (serve ai proprietari per le notifiche);
 - solo chat private (nei gruppi il bot non risponde a ogni messaggio); foto e messaggi vocali ricevono una risposta gentile in due lingue;
 - la lingua si riconosce dal testo e, se non è chiaro, dalla lingua dell'app Telegram;
 - gli **update duplicati** ricevono una sola risposta, e c'è un limite di messaggi per chat;
@@ -311,9 +318,9 @@ Cosa gestisce l'adattatore:
 ## Test e CI
 
 ```bash
-pytest                       # 229 test (~10 s dopo il primo download del modello)
-pytest -m "not model"        # 196 test veloci, senza il modello di embedding
-pytest --cov=app             # con la copertura (~96%)
+pytest                       # 259 test (~10 s dopo il primo download del modello)
+pytest -m "not model"        # 221 test veloci, senza il modello di embedding
+pytest --cov=app             # con la copertura (~97%)
 ruff check . && ruff format --check .
 ```
 
@@ -353,17 +360,15 @@ La configurazione iniziale è uno script da eseguire una sola volta in Cloud She
 **Limiti attuali:**
 
 - Il provider **Mock** non ragiona: cita il frammento più simile. Per argomenti vicini ma non coperti (es. i matrimoni) non passa la domanda ai proprietari, mentre Claude lo fa.
-- La conversazione non ha memoria: ogni domanda è indipendente.
-- I contatori (limiti, messaggi già visti) stanno in memoria: vanno bene con una sola istanza e si azzerano quando il server si spegne.
-- Su Telegram e WhatsApp il passaggio ai proprietari non invia loro una notifica reale (è una demo).
+- La memoria della conversazione e i contatori (limiti, messaggi già visti) stanno nella RAM del server: vanno bene con una sola istanza e si azzerano quando il server si spegne.
+- I proprietari ricevono la notifica, ma non possono ancora rispondere all'ospite direttamente da Telegram.
 - La guida si aggiorna modificando i file Markdown e rifacendo il deploy.
 
 **Idee:**
 
-- memoria della conversazione per `session_id`;
 - un piccolo pannello per modificare la guida;
 - ricerca ibrida (BM25 + embedding) e pgvector per guide più grandi;
-- notifica ai proprietari (per esempio in una loro chat Telegram) quando una domanda passa a loro;
+- risposta dei proprietari all'ospite direttamente dalla notifica (Reply in Telegram);
 - contatori in Redis o Firestore, per lavorare con più istanze.
 
 ---

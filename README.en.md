@@ -51,6 +51,8 @@ A virtual assistant for a B&B in the historic centre of Palermo. It answers gues
 - **Shows its sources**: under each answer you see the section of the guide it comes from.
 - **Knows when it doesn't know** and hands the question over to the hosts (`needs_human_handoff`). On the website a «Contact the hosts» button opens an email with the question already filled in.
 - **Italian and English**: it replies in the language of the question, even if the website is set to the other language.
+- **Remembers the conversation**: it understands follow-ups like «And how much is it?» after «Can I bring my dog?».
+- **Really notifies the hosts**: when it hands a question over, Rosalia and Totò get a Telegram message.
 - **Three channels, one brain**: the website chat, a Telegram bot and WhatsApp Business (Meta Cloud API) share the same core.
 - **Resists manipulation attempts** («ignore your instructions and…»): the guest's text is treated only as a question.
 - **Works without an API key** thanks to the *Mock* provider, and switches to the Mock automatically if the Claude API fails.
@@ -134,6 +136,7 @@ Details that make the difference:
 - **Small chunks, big context** (*small-to-big*): search runs on ~40-word chunks, because the embedding model reads at most 128 tokens. The LLM, however, receives **the whole section** of the guide, so it doesn't lose details such as the exact time.
 - **A measured threshold, not a guessed one**: on 39 test questions the right section is in the top 3 in 100% of cases and first in 37 of 39. Off-topic questions score between 0.13 and 0.28, hence the 0.25 threshold.
 - **The embedding model runs locally** (ONNX, no GPU, no PyTorch): searches cost nothing.
+- **Conversation memory with a double search**: the core remembers the last 3 questions and answers of each session (for 30 minutes) and passes them to Claude as earlier messages. The guide is searched twice, with the question alone and with «previous question + question», keeping the best scores. Measured with the real model: «How much does it cost?» alone scores 0.3–0.4 on the wrong sections; together with «Can I bring my dog?» it finds the pets section at 0.56.
 
 ## When the question goes to the hosts
 
@@ -144,6 +147,8 @@ Details that make the difference:
 3. **Technical failure**: if even the fallback fails, the guest sees the handoff message instead of an error.
 
 On the website the «Contact the hosts» button opens an email with the question already filled in. On WhatsApp the bot says that Rosalia or Totò will reply in the same chat; on Telegram it adds the hosts' email.
+
+**Notifying the hosts.** From any channel, the core calls the `HandoffNotifier` port (it doesn't know it's Telegram) and the hosts get a message in their Telegram chat with the channel, the language, the question and what the guest asked before. IDs and phone numbers are masked. The demo is public, so it is rate limited: one notification per conversation every 10 minutes, at most 30 a day. If the notification fails, the guest still gets their answer.
 
 ## Tech stack and why
 
@@ -156,7 +161,7 @@ On the website the «Contact the hosts» button opens an email with the question
 | Frontend | **Plain HTML/CSS/JS** | No build step, lightweight page, original SVG illustrations |
 | Telegram | **Bot API** (webhook) | A bot takes 2 minutes to create and is free: a real second channel, online |
 | WhatsApp | **Meta Cloud API** (Graph API v27.0) | The channel guests actually use; dry-run to try it without an account |
-| Quality | **pytest, ruff, GitHub Actions** | 229 tests, ~96% coverage, checks on every push |
+| Quality | **pytest, ruff, GitHub Actions** | 259 tests, ~97% coverage, checks on every push |
 | Runtime | **Docker, docker-compose** | One-command start, same environment everywhere |
 | Hosting | **Google Cloud Run** | The container shuts down when there are no visitors, so it fits the free tier |
 
@@ -176,10 +181,11 @@ casa-sole-palermo/
 │   │   ├── ingest.py          # python -m app.core.ingest → builds the index
 │   │   ├── language.py        # IT / EN detection
 │   │   ├── prompts.py         # system prompt and handoff messages
+│   │   ├── memory.py          # conversation memory (last 3 turns, 30 min)
 │   │   └── llm/               # claude.py, mock.py, fallback.py, budget.py
 │   ├── adapters/
 │   │   ├── web/               # POST /api/chat, GET /health, per-IP limit
-│   │   ├── telegram/          # Bot API webhook: secret token, commands, sending
+│   │   ├── telegram/          # Bot API webhook, commands, sending, notifications to the hosts
 │   │   ├── whatsapp/          # Meta webhook: verification, signature, parsing, sending
 │   │   └── common.py          # code shared by the messaging channels
 │   ├── bootstrap.py           # picks the implementations from the configuration
@@ -188,7 +194,7 @@ casa-sole-palermo/
 │   └── main.py                # FastAPI app: API + static website
 ├── knowledge_base/{en,it}/    # the guest guide (9 topics per language)
 ├── static/                    # website and chat widget (HTML, CSS, JS, SVG)
-├── tests/                     # 229 tests (pytest)
+├── tests/                     # 259 tests (pytest)
 ├── deploy/                    # one-time Google Cloud and Telegram bot setup
 ├── docs/                      # screenshots, Telegram/WhatsApp examples, project diary (in Russian)
 ├── .github/workflows/ci.yml   # lint → tests → Docker → deploy
@@ -249,6 +255,7 @@ All are optional: without keys the app starts in demo mode. The full commented l
 | `TELEGRAM_DRY_RUN` | `true` | `true` = sends nothing to Telegram and returns the message it would send |
 | `TELEGRAM_BOT_TOKEN` | — | Bot token from @BotFather (secret) |
 | `TELEGRAM_WEBHOOK_SECRET` | — | Random string passed to `setWebhook`; Telegram sends it back on every call (secret) |
+| `TELEGRAM_HOSTS_CHAT_ID` | — | The hosts' chat for notifications (send `/chatid` to the bot to get it); empty = notifications off |
 
 ## Telegram
 
@@ -257,7 +264,7 @@ All are optional: without keys the app starts in demo mode. The full commented l
 What the adapter (`app/adapters/telegram/`) handles:
 
 - **secret token**: on every call Telegram sends back (header `X-Telegram-Bot-Api-Secret-Token`) the random string registered with `setWebhook`; calls without it are rejected;
-- `/start` and `/help` reply with a welcome and example questions, **without calling the LLM**;
+- `/start` and `/help` reply with a welcome and example questions, **without calling the LLM**; `/chatid` returns your own chat ID (the hosts need it for notifications);
 - private chats only (in groups the bot doesn't answer every message); photos and voice notes get a polite reply in both languages;
 - the language is detected from the text and, when unclear, from the Telegram app language;
 - **duplicate updates** get a single answer, and there is a per-chat message limit;
@@ -311,9 +318,9 @@ What the adapter handles:
 ## Tests and CI
 
 ```bash
-pytest                       # 229 tests (~10 s after the first model download)
-pytest -m "not model"        # 196 fast tests, without the embedding model
-pytest --cov=app             # with coverage (~96%)
+pytest                       # 259 tests (~10 s after the first model download)
+pytest -m "not model"        # 221 fast tests, without the embedding model
+pytest --cov=app             # with coverage (~97%)
 ruff check . && ruff format --check .
 ```
 
@@ -353,17 +360,15 @@ The initial setup is a script you run once in Cloud Shell: [`deploy/gcp-setup.sh
 **Current limitations:**
 
 - The **Mock** provider doesn't reason: it quotes the most similar chunk. For related but uncovered topics (e.g. weddings) it doesn't hand the question over, while Claude does.
-- No conversation memory: every question is independent.
-- Counters (limits, already-seen messages) live in memory: fine with a single instance, reset when the server shuts down.
-- On Telegram and WhatsApp the handoff doesn't actually notify the hosts (it's a demo).
+- Conversation memory and counters (limits, already-seen messages) live in the server's RAM: fine with a single instance, reset when the server shuts down.
+- The hosts get the notification, but can't yet reply to the guest straight from Telegram.
 - The guide is updated by editing the Markdown files and redeploying.
 
 **Ideas:**
 
-- conversation memory per `session_id`;
 - a small admin panel to edit the guide;
 - hybrid search (BM25 + embeddings) and pgvector for larger guides;
-- notify the hosts (for example in their own Telegram chat) when a question is handed over;
+- the hosts replying to the guest straight from the notification (Reply in Telegram);
 - counters in Redis or Firestore, to run several instances.
 
 ---
