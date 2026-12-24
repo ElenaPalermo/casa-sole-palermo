@@ -150,7 +150,7 @@ On the website the «Contact the hosts» button opens an email with the question
 
 **Notifying the hosts.** From any channel, the core calls the `HandoffNotifier` port (it doesn't know it's Telegram) and the hosts get a message in their Telegram chat with the channel, the language, the question and what the guest asked before. In the logs IDs and phone numbers are masked. The demo is public, so it is rate limited: one notification per conversation every 10 minutes, at most 30 a day. If the notification fails, the guest still gets their answer.
 
-**The hosts reply from the notification.** The notification ends with a reference line, for example `Rif: web:3f2a… · it`. The hosts just use «Reply» on that message in Telegram: the bot reads the reference from the original message and delivers the text to the guest (`app/adapters/relay.py`), then confirms «✅ Inviato» to the hosts. The reference lives in the message itself, so **nothing is stored on the server** and replies work even hours later, after Cloud Run has scaled to zero and back. Only replies from the hosts' chat are forwarded, and they skip the core: it's a human answer, no RAG, no LLM.
+**The hosts reply from the notification.** The notification ends with a reference line, for example `Rif: web:3f2a… · it`. The hosts just reply to that message in Telegram (the notification switches on «Reply» mode by itself, with the hint «Risposta per l'ospite…»): the bot reads the reference from the original message and delivers the text to the guest (`app/adapters/relay.py`), then confirms «✅ Inviato» to the hosts. The reference lives in the message itself, so **nothing is stored on the server** and replies work even hours later, after Cloud Run has scaled to zero and back. Only replies from the hosts' chat are forwarded, and they skip the core: it's a human answer, no RAG, no LLM.
 
 - **Telegram**: the guest gets the message from the bot.
 - **Website**: a browser can't receive messages "pushed" by the server, so after a handoff the chat asks `GET /api/chat/replies` every 15 seconds, for 30 minutes. The reply shows up in its own bubble.
@@ -169,7 +169,7 @@ On the website the «Contact the hosts» button opens an email with the question
 | Frontend | **Plain HTML/CSS/JS** | No build step, lightweight page, original SVG illustrations |
 | Telegram | **Bot API** (webhook) | A bot takes 2 minutes to create and is free: a real second channel, online |
 | WhatsApp | **Meta Cloud API** (Graph API v27.0) | The channel guests actually use; dry-run to try it without an account |
-| Quality | **pytest, ruff, GitHub Actions** | 284 tests, ~97% coverage, checks on every push |
+| Quality | **pytest, ruff, GitHub Actions** | 286 tests, ~97% coverage, checks on every push |
 | Runtime | **Docker, docker-compose** | One-command start, same environment everywhere |
 | Hosting | **Google Cloud Run** | The container shuts down when there are no visitors, so it fits the free tier |
 
@@ -203,7 +203,7 @@ casa-sole-palermo/
 │   └── main.py                # FastAPI app: API + static website
 ├── knowledge_base/{en,it}/    # the guest guide (9 topics per language)
 ├── static/                    # website and chat widget (HTML, CSS, JS, SVG)
-├── tests/                     # 284 tests (pytest)
+├── tests/                     # 286 tests (pytest)
 ├── deploy/                    # one-time Google Cloud and Telegram bot setup
 ├── docs/                      # screenshots, Telegram/WhatsApp examples, project diary (in Russian)
 ├── .github/workflows/ci.yml   # lint → tests → Docker → deploy
@@ -327,8 +327,8 @@ What the adapter handles:
 ## Tests and CI
 
 ```bash
-pytest                       # 284 tests (~10 s after the first model download)
-pytest -m "not model"        # 246 fast tests, without the embedding model
+pytest                       # 286 tests (~10 s after the first model download)
+pytest -m "not model"        # 248 fast tests, without the embedding model
 pytest --cov=app             # with coverage (~97%)
 ruff check . && ruff format --check .
 ```

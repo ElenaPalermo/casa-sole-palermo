@@ -23,6 +23,10 @@ logger = logging.getLogger(__name__)
 
 QUESTION_PREVIEW = 300  # characters of each question shown to the hosts
 
+# Telegram puts the hosts' input field straight into "reply to this message" mode,
+# so answering a guest is just: open the chat, type, send.
+REPLY_MARKUP = {"force_reply": True, "input_field_placeholder": "Risposta per l'ospite…"}
+
 
 def _utc_today() -> date:
     return datetime.now(UTC).date()
@@ -105,4 +109,7 @@ class TelegramHandoffNotifier:
         if not self._allowed(handoff.session_id):
             logger.info("Hosts notification skipped (rate limit)")
             return
-        self.client.send_text(self.chat_id, format_handoff(handoff))
+        text = format_handoff(handoff)
+        # Only when the guest can be reached (the text has a "Rif" line).
+        markup = REPLY_MARKUP if format_ref(handoff.session_id, handoff.lang) else None
+        self.client.send_text(self.chat_id, text, reply_markup=markup)

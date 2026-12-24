@@ -33,17 +33,24 @@ class TelegramClient:
             raise ValueError("TELEGRAM_DRY_RUN=false needs TELEGRAM_BOT_TOKEN.")
 
     @staticmethod
-    def build_payload(chat_id: int, text: str) -> dict[str, Any]:
-        return {
+    def build_payload(
+        chat_id: int, text: str, reply_markup: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
             "chat_id": chat_id,
             "text": text[:MAX_TEXT_LENGTH],
             "parse_mode": "HTML",
             "link_preview_options": {"is_disabled": True},
         }
+        if reply_markup:
+            payload["reply_markup"] = reply_markup
+        return payload
 
-    def send_text(self, chat_id: int, text: str) -> dict[str, Any]:
+    def send_text(
+        self, chat_id: int, text: str, reply_markup: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """Send a message. Returns a short report (also used in dry-run responses)."""
-        payload = self.build_payload(chat_id, text)
+        payload = self.build_payload(chat_id, text, reply_markup)
         if self.dry_run:
             logger.info("[dry-run] Telegram reply: %r", text[:80])
             return {"dry_run": True, "method": "sendMessage", "payload": payload}

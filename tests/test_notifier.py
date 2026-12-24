@@ -22,10 +22,11 @@ class Clock:
 
 class FakeClient:
     def __init__(self):
-        self.sent = []
+        self.sent, self.markups = [], []
 
-    def send_text(self, chat_id, text):
+    def send_text(self, chat_id, text, reply_markup=None):
         self.sent.append((chat_id, text))
+        self.markups.append(reply_markup)
         return {"dry_run": True}
 
 
@@ -76,6 +77,21 @@ def test_notification_goes_to_the_hosts_chat():
     notifier.notify(handoff())
     assert client.sent[0][0] == 999
     assert "Organizzate matrimoni?" in client.sent[0][1]
+
+
+def test_notification_opens_reply_mode_when_the_guest_can_be_reached():
+    notifier, client, _ = make()
+    notifier.notify(handoff(session="web:abc"))
+    notifier.notify(handoff(session=None))  # nobody to reply to: no reply mode
+    assert client.markups[0]["force_reply"] is True
+    assert len(client.markups[0]["input_field_placeholder"]) <= 64  # Telegram limit
+    assert client.markups[1] is None
+
+
+def test_reply_markup_reaches_the_bot_api_payload():
+    payload = TelegramClient.build_payload(1, "Hi", {"force_reply": True})
+    assert payload["reply_markup"] == {"force_reply": True}
+    assert "reply_markup" not in TelegramClient.build_payload(1, "Hi")
 
 
 def test_one_notification_per_conversation_every_10_minutes():

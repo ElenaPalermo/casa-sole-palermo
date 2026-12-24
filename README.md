@@ -150,7 +150,7 @@ Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la
 
 **Notifica ai proprietari.** Da qualsiasi canale, il nucleo chiama la porta `HandoffNotifier` (non sa che è Telegram) e i proprietari ricevono nella loro chat Telegram un messaggio con il canale, la lingua, la domanda e quello che l'ospite aveva chiesto prima. Nei log ID e numeri di telefono sono mascherati. La demo è pubblica, quindi c'è un limite: una notifica per conversazione ogni 10 minuti e al massimo 30 al giorno. Se la notifica fallisce, l'ospite riceve comunque la sua risposta.
 
-**Risposta dei proprietari dalla notifica.** La notifica finisce con una riga di riferimento, per esempio `Rif: web:3f2a… · it`. Basta usare «Rispondi» su quel messaggio in Telegram: il bot legge il riferimento dal messaggio originale e consegna il testo all'ospite (`app/adapters/relay.py`), poi conferma ai proprietari «✅ Inviato». Il riferimento sta nel messaggio stesso, quindi **sul server non si salva niente** e la risposta funziona anche ore dopo, quando Cloud Run si è già spento e riacceso. Solo le risposte dalla chat dei proprietari vengono inoltrate, e non passano dal nucleo: è una risposta umana, senza RAG né LLM.
+**Risposta dei proprietari dalla notifica.** La notifica finisce con una riga di riferimento, per esempio `Rif: web:3f2a… · it`. Basta rispondere a quel messaggio in Telegram (la notifica attiva da sola la modalità «Rispondi», con il suggerimento «Risposta per l'ospite…»): il bot legge il riferimento dal messaggio originale e consegna il testo all'ospite (`app/adapters/relay.py`), poi conferma ai proprietari «✅ Inviato». Il riferimento sta nel messaggio stesso, quindi **sul server non si salva niente** e la risposta funziona anche ore dopo, quando Cloud Run si è già spento e riacceso. Solo le risposte dalla chat dei proprietari vengono inoltrate, e non passano dal nucleo: è una risposta umana, senza RAG né LLM.
 
 - **Telegram**: l'ospite riceve il messaggio dal bot.
 - **Sito**: il browser non può ricevere messaggi "spinti" dal server, quindi dopo un passaggio ai proprietari la chat chiede `GET /api/chat/replies` ogni 15 secondi, per 30 minuti. La risposta appare in un fumetto a parte.
@@ -169,7 +169,7 @@ Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la
 | Frontend | **HTML/CSS/JS puro** | Nessuna build, pagina leggera, illustrazioni SVG originali |
 | Telegram | **Bot API** (webhook) | Il bot si crea in 2 minuti e gratis: un vero secondo canale, online |
 | WhatsApp | **Meta Cloud API** (Graph API v27.0) | Il canale che gli ospiti usano davvero; dry-run per provarlo senza account |
-| Qualità | **pytest, ruff, GitHub Actions** | 284 test, copertura ~97%, controlli a ogni push |
+| Qualità | **pytest, ruff, GitHub Actions** | 286 test, copertura ~97%, controlli a ogni push |
 | Esecuzione | **Docker, docker-compose** | Avvio con un comando, stesso ambiente ovunque |
 | Hosting | **Google Cloud Run** | Il contenitore si spegne quando non ci sono visitatori, quindi rientra nel piano gratuito |
 
@@ -203,7 +203,7 @@ casa-sole-palermo/
 │   └── main.py                # app FastAPI: API + sito statico
 ├── knowledge_base/{en,it}/    # la guida per gli ospiti (9 temi per lingua)
 ├── static/                    # sito e widget della chat (HTML, CSS, JS, SVG)
-├── tests/                     # 284 test (pytest)
+├── tests/                     # 286 test (pytest)
 ├── deploy/                    # configurazione iniziale di Google Cloud e del bot Telegram
 ├── docs/                      # screenshot, esempi Telegram/WhatsApp, diario del progetto (in russo)
 ├── .github/workflows/ci.yml   # lint → test → Docker → deploy
@@ -327,8 +327,8 @@ Cosa gestisce l'adattatore:
 ## Test e CI
 
 ```bash
-pytest                       # 284 test (~10 s dopo il primo download del modello)
-pytest -m "not model"        # 246 test veloci, senza il modello di embedding
+pytest                       # 286 test (~10 s dopo il primo download del modello)
+pytest -m "not model"        # 248 test veloci, senza il modello di embedding
 pytest --cov=app             # con la copertura (~97%)
 ruff check . && ruff format --check .
 ```
