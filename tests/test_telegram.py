@@ -196,7 +196,7 @@ def test_handoff_adds_contact_line():
     reply = AssistantReply(answer="I'm sorry...", sources=[], needs_human_handoff=True)
     text = format_reply(reply, "it")
     assert text.startswith("I'm sorry...")
-    assert "hello@casasolepalermo.example" in text
+    assert "ciao@casasole-palermo.example" in text
     assert "Fonti" not in text
 
 

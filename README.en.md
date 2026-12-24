@@ -52,7 +52,7 @@ A virtual assistant for a B&B in the historic centre of Palermo. It answers gues
 - **Knows when it doesn't know** and hands the question over to the hosts (`needs_human_handoff`). On the website a «Contact the hosts» button opens an email with the question already filled in.
 - **Italian and English**: it replies in the language of the question, even if the website is set to the other language.
 - **Remembers the conversation**: it understands follow-ups like «And how much is it?» after «Can I bring my dog?».
-- **Really notifies the hosts**: when it hands a question over, Rosalia and Totò get a Telegram message.
+- **Really notifies the hosts, who can reply**: when it hands a question over, Rosalia and Totò get a Telegram message; by replying to it, their answer reaches the guest on the website, Telegram or WhatsApp.
 - **Three channels, one brain**: the website chat, a Telegram bot and WhatsApp Business (Meta Cloud API) share the same core.
 - **Resists manipulation attempts** («ignore your instructions and…»): the guest's text is treated only as a question.
 - **Works without an API key** thanks to the *Mock* provider, and switches to the Mock automatically if the Claude API fails.
@@ -148,7 +148,15 @@ Details that make the difference:
 
 On the website the «Contact the hosts» button opens an email with the question already filled in. On WhatsApp the bot says that Rosalia or Totò will reply in the same chat; on Telegram it adds the hosts' email.
 
-**Notifying the hosts.** From any channel, the core calls the `HandoffNotifier` port (it doesn't know it's Telegram) and the hosts get a message in their Telegram chat with the channel, the language, the question and what the guest asked before. IDs and phone numbers are masked. The demo is public, so it is rate limited: one notification per conversation every 10 minutes, at most 30 a day. If the notification fails, the guest still gets their answer.
+**Notifying the hosts.** From any channel, the core calls the `HandoffNotifier` port (it doesn't know it's Telegram) and the hosts get a message in their Telegram chat with the channel, the language, the question and what the guest asked before. In the logs IDs and phone numbers are masked. The demo is public, so it is rate limited: one notification per conversation every 10 minutes, at most 30 a day. If the notification fails, the guest still gets their answer.
+
+**The hosts reply from the notification.** The notification ends with a reference line, for example `Rif: web:3f2a… · it`. The hosts just use «Reply» on that message in Telegram: the bot reads the reference from the original message and delivers the text to the guest (`app/adapters/relay.py`), then confirms «✅ Inviato» to the hosts. The reference lives in the message itself, so **nothing is stored on the server** and replies work even hours later, after Cloud Run has scaled to zero and back. Only replies from the hosts' chat are forwarded, and they skip the core: it's a human answer, no RAG, no LLM.
+
+- **Telegram**: the guest gets the message from the bot.
+- **Website**: a browser can't receive messages "pushed" by the server, so after a handoff the chat asks `GET /api/chat/replies` every 15 seconds, for 30 minutes. The reply shows up in its own bubble.
+- **WhatsApp**: sent by the WhatsApp client (in dry-run the bot tells the hosts so).
+
+<p align="center"><img src="docs/screenshots/mobile-host-reply-it.png" alt="The hosts' reply written in Telegram appears in the website chat" width="260"></p>
 
 ## Tech stack and why
 
@@ -161,7 +169,7 @@ On the website the «Contact the hosts» button opens an email with the question
 | Frontend | **Plain HTML/CSS/JS** | No build step, lightweight page, original SVG illustrations |
 | Telegram | **Bot API** (webhook) | A bot takes 2 minutes to create and is free: a real second channel, online |
 | WhatsApp | **Meta Cloud API** (Graph API v27.0) | The channel guests actually use; dry-run to try it without an account |
-| Quality | **pytest, ruff, GitHub Actions** | 259 tests, ~97% coverage, checks on every push |
+| Quality | **pytest, ruff, GitHub Actions** | 284 tests, ~97% coverage, checks on every push |
 | Runtime | **Docker, docker-compose** | One-command start, same environment everywhere |
 | Hosting | **Google Cloud Run** | The container shuts down when there are no visitors, so it fits the free tier |
 
@@ -184,9 +192,10 @@ casa-sole-palermo/
 │   │   ├── memory.py          # conversation memory (last 3 turns, 30 min)
 │   │   └── llm/               # claude.py, mock.py, fallback.py, budget.py
 │   ├── adapters/
-│   │   ├── web/               # POST /api/chat, GET /health, per-IP limit
+│   │   ├── web/               # POST /api/chat, GET /health, hosts' replies, per-IP limit
 │   │   ├── telegram/          # Bot API webhook, commands, sending, notifications to the hosts
 │   │   ├── whatsapp/          # Meta webhook: verification, signature, parsing, sending
+│   │   ├── relay.py           # hosts' reply → guest, on the guest's channel
 │   │   └── common.py          # code shared by the messaging channels
 │   ├── bootstrap.py           # picks the implementations from the configuration
 │   ├── config.py              # settings from environment variables / .env
@@ -194,7 +203,7 @@ casa-sole-palermo/
 │   └── main.py                # FastAPI app: API + static website
 ├── knowledge_base/{en,it}/    # the guest guide (9 topics per language)
 ├── static/                    # website and chat widget (HTML, CSS, JS, SVG)
-├── tests/                     # 259 tests (pytest)
+├── tests/                     # 284 tests (pytest)
 ├── deploy/                    # one-time Google Cloud and Telegram bot setup
 ├── docs/                      # screenshots, Telegram/WhatsApp examples, project diary (in Russian)
 ├── .github/workflows/ci.yml   # lint → tests → Docker → deploy
@@ -318,8 +327,8 @@ What the adapter handles:
 ## Tests and CI
 
 ```bash
-pytest                       # 259 tests (~10 s after the first model download)
-pytest -m "not model"        # 221 fast tests, without the embedding model
+pytest                       # 284 tests (~10 s after the first model download)
+pytest -m "not model"        # 246 fast tests, without the embedding model
 pytest --cov=app             # with coverage (~97%)
 ruff check . && ruff format --check .
 ```
@@ -361,14 +370,13 @@ The initial setup is a script you run once in Cloud Shell: [`deploy/gcp-setup.sh
 
 - The **Mock** provider doesn't reason: it quotes the most similar chunk. For related but uncovered topics (e.g. weddings) it doesn't hand the question over, while Claude does.
 - Conversation memory and counters (limits, already-seen messages) live in the server's RAM: fine with a single instance, reset when the server shuts down.
-- The hosts get the notification, but can't yet reply to the guest straight from Telegram.
+- The hosts' replies for website guests wait in memory for 30 minutes: if the guest has closed the tab, they won't see it (that's why the email button stays).
 - The guide is updated by editing the Markdown files and redeploying.
 
 **Ideas:**
 
 - a small admin panel to edit the guide;
 - hybrid search (BM25 + embeddings) and pgvector for larger guides;
-- the hosts replying to the guest straight from the notification (Reply in Telegram);
 - counters in Redis or Firestore, to run several instances.
 
 ---

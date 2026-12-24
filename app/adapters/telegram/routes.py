@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from app.adapters.common import RecentIds
+from app.adapters.relay import NO_REF, HostReplyRelay, parse_ref
 from app.adapters.telegram.client import TelegramClient
 from app.adapters.telegram.formatting import UNSUPPORTED_MESSAGE, format_reply, welcome_message
 from app.adapters.telegram.schemas import Incoming, Update, extract_incoming
@@ -32,6 +33,7 @@ class TelegramState:
     def __init__(self, settings: Settings, client: TelegramClient | None = None) -> None:
         self.settings = settings
         self.client = client or TelegramClient(settings)
+        self.relay: HostReplyRelay | None = None  # set in main.py: it needs every channel
         self.recent_ids = RecentIds()
         # Per chat: protects the LLM budget from one very chatty (or abusive) user.
         self.rate_limiter = RateLimiter(limit=settings.rate_limit_per_minute)
@@ -70,6 +72,12 @@ def _handle(msg: Incoming, state: TelegramState, assistant: Assistant) -> dict[s
 
     if msg.text is None:
         return client.send_text(msg.chat_id, UNSUPPORTED_MESSAGE)
+    from_hosts = msg.chat_id == state.settings.telegram_hosts_chat_id
+    if from_hosts and state.relay is not None and msg.replied_text is not None:
+        # The hosts answered a notification with "Reply": forward their text to the guest.
+        ref = parse_ref(msg.replied_text)
+        confirmation = state.relay.deliver(ref, msg.text) if ref else NO_REF
+        return client.send_text(msg.chat_id, confirmation)
     if msg.text.split("@")[0] == "/chatid":
         # Lets the hosts find the chat id for TELEGRAM_HOSTS_CHAT_ID. It is only their own id.
         return client.send_text(msg.chat_id, f"Chat ID: <code>{msg.chat_id}</code>")

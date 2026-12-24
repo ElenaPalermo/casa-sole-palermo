@@ -61,7 +61,9 @@ def test_message_has_channel_question_and_history_escaped():
     assert "Canale: Telegram (***789) · Lingua: IT" in text
     assert "«&lt;b&gt;Matrimoni&lt;/b&gt;?»" in text
     assert "• «Quanto costa la Zagara?»" in text
-    assert "123456789" not in text
+    # The full reference is only on the "Rif" line: it lets the hosts reply to the guest.
+    assert text.endswith("Rif: tg:123456789 · it")
+    assert text.count("123456789") == 1
 
 
 def test_long_question_is_shortened():

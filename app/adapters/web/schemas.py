@@ -21,6 +21,12 @@ class ChatRequest(BaseModel):
     session_id: str | None = Field(default=None, max_length=100)
 
 
+class HostReplies(BaseModel):
+    """Answers the hosts wrote from Telegram for this website chat, oldest first."""
+
+    replies: list[str]
+
+
 class HealthResponse(BaseModel):
     status: str
     llm_provider: str

@@ -12,8 +12,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app.adapters.relay import HostReplyRelay
 from app.adapters.telegram.routes import TelegramState
 from app.adapters.telegram.routes import router as telegram_router
+from app.adapters.web.inbox import WebInbox
 from app.adapters.web.rate_limit import RateLimiter
 from app.adapters.web.routes import router as web_router
 from app.adapters.whatsapp.routes import WhatsAppState
@@ -54,8 +56,15 @@ def create_app(settings: Settings | None = None, assistant: Assistant | None = N
     app.state.assistant = assistant
     app.state.index_chunks = 0
     app.state.rate_limiter = RateLimiter(limit=settings.rate_limit_per_minute)
+    # Polling for hosts' replies: every 15 s while waiting, so 4 a minute is normal.
+    app.state.poll_limiter = RateLimiter(limit=30)
+    app.state.web_inbox = WebInbox()
     app.state.whatsapp = WhatsAppState(settings)
     app.state.telegram = TelegramState(settings)
+    # Hosts' replies from Telegram can reach a guest on any channel.
+    app.state.telegram.relay = HostReplyRelay(
+        app.state.telegram.client, app.state.whatsapp.client, app.state.web_inbox
+    )
 
     app.add_middleware(
         CORSMiddleware,

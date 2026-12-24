@@ -3,6 +3,9 @@
 The demo is public, so notifications are rate limited: otherwise anyone could
 flood the hosts' phone. At most one per conversation every 10 minutes, and a
 daily cap for all conversations together.
+
+The message ends with a reference line ("Rif: tg:123 · it"): the hosts can
+answer the guest by replying to it (see app/adapters/relay.py).
 """
 
 import logging
@@ -12,6 +15,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 from html import escape
 
+from app.adapters.relay import format_ref
 from app.adapters.telegram.client import TelegramClient
 from app.core.models import Handoff
 
@@ -53,6 +57,10 @@ def format_handoff(handoff: Handoff) -> str:
     if handoff.history:
         lines += ["", "<i>Prima ha chiesto:</i>"]
         lines += [f"• {_quote(turn.question)}" for turn in handoff.history]
+    ref = format_ref(handoff.session_id, handoff.lang)
+    if ref:
+        # The hosts see the full guest reference here: it is what lets them reply.
+        lines += ["", "<i>Rispondi a questo messaggio per scrivere all'ospite.</i>", ref]
     return "\n".join(lines)
 
 

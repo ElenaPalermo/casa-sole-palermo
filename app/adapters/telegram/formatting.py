@@ -17,7 +17,7 @@ UNSUPPORTED_MESSAGE = (
 _TEXTS: dict[Lang, dict[str, str]] = {
     "en": {
         "sources": "Sources",
-        "handoff": "You can also write to them directly: hello@casasolepalermo.example",
+        "handoff": "You can also write to them directly: ciao@casasole-palermo.example",
         "welcome": (
             "Ciao! I'm the virtual assistant of <b>Casa Sole Palermo</b>, "
             "a B&amp;B in the historic centre of Palermo.\n\n"
@@ -30,7 +30,7 @@ _TEXTS: dict[Lang, dict[str, str]] = {
     },
     "it": {
         "sources": "Fonti",
-        "handoff": "Puoi anche scrivere loro direttamente: hello@casasolepalermo.example",
+        "handoff": "Puoi anche scrivere loro direttamente: ciao@casasole-palermo.example",
         "welcome": (
             "Ciao! Sono l'assistente virtuale di <b>Casa Sole Palermo</b>, "
             "un B&amp;B nel centro storico di Palermo.\n\n"

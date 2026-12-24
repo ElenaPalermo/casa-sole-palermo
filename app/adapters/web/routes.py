@@ -3,10 +3,11 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
+from app.adapters.web.inbox import WebInbox
 from app.adapters.web.rate_limit import RateLimiter
-from app.adapters.web.schemas import ChatRequest, HealthResponse
+from app.adapters.web.schemas import ChatRequest, HealthResponse, HostReplies
 from app.config import Settings
 from app.core.assistant import Assistant
 from app.core.models import AssistantReply, AssistantRequest
@@ -75,6 +76,32 @@ def chat(
     session_id = f"web:{body.session_id}" if body.session_id else None
     req = AssistantRequest(text=body.message, lang=body.lang, session_id=session_id)
     return assistant.answer_question(req)
+
+
+def enforce_poll_limit(request: Request) -> None:
+    """Polling has its own, looser limit: it must not eat the chat's 20 messages a minute."""
+    limiter: RateLimiter = request.app.state.poll_limiter
+    ip = client_ip(request, request.app.state.settings.trusted_proxy_hops)
+    wait = limiter.check(ip)
+    if wait:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests.",
+            headers={"Retry-After": RateLimiter.retry_after_header(wait)},
+        )
+
+
+@router.get(
+    "/api/chat/replies",
+    response_model=HostReplies,
+    dependencies=[Depends(enforce_poll_limit)],
+    summary="Replies from the hosts waiting for this chat session",
+)
+def host_replies(
+    request: Request, session_id: Annotated[str, Query(min_length=1, max_length=100)]
+) -> HostReplies:
+    inbox: WebInbox = request.app.state.web_inbox
+    return HostReplies(replies=inbox.take(f"web:{session_id}"))
 
 
 @router.get("/health", response_model=HealthResponse, summary="Liveness and configuration")

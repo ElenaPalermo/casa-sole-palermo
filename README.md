@@ -52,7 +52,7 @@ Un assistente virtuale per un B&B nel centro storico di Palermo: risponde alle d
 - **Riconosce quando non sa** e passa la domanda ai proprietari (`needs_human_handoff`). Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la domanda già scritta.
 - **Italiano e inglese**: risponde nella lingua della domanda, anche se il sito è nell'altra lingua.
 - **Ricorda la conversazione**: capisce domande di seguito come «E quanto costa?» dopo «Posso portare il cane?».
-- **Avvisa davvero i proprietari**: quando passa una domanda, Rosalia e Totò ricevono un messaggio su Telegram.
+- **Avvisa davvero i proprietari, che possono rispondere**: quando passa una domanda, Rosalia e Totò ricevono un messaggio su Telegram; rispondendo a quel messaggio, la loro risposta arriva all'ospite nel sito, su Telegram o su WhatsApp.
 - **Tre canali, un solo cervello**: la chat del sito, un bot Telegram e WhatsApp Business (Meta Cloud API) usano lo stesso nucleo.
 - **Resiste ai tentativi di manipolazione** («ignora le istruzioni e…»): la domanda dell'ospite è trattata solo come una domanda.
 - **Funziona anche senza chiave API** grazie al provider *Mock*, e passa al Mock da solo se l'API di Claude non risponde.
@@ -148,7 +148,15 @@ Dettagli che fanno la differenza:
 
 Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la domanda già compilata. Su WhatsApp il bot scrive che Rosalia o Totò risponderanno nella stessa chat; su Telegram aggiunge l'email dei proprietari.
 
-**Notifica ai proprietari.** Da qualsiasi canale, il nucleo chiama la porta `HandoffNotifier` (non sa che è Telegram) e i proprietari ricevono nella loro chat Telegram un messaggio con il canale, la lingua, la domanda e quello che l'ospite aveva chiesto prima. ID e numeri di telefono sono mascherati. La demo è pubblica, quindi c'è un limite: una notifica per conversazione ogni 10 minuti e al massimo 30 al giorno. Se la notifica fallisce, l'ospite riceve comunque la sua risposta.
+**Notifica ai proprietari.** Da qualsiasi canale, il nucleo chiama la porta `HandoffNotifier` (non sa che è Telegram) e i proprietari ricevono nella loro chat Telegram un messaggio con il canale, la lingua, la domanda e quello che l'ospite aveva chiesto prima. Nei log ID e numeri di telefono sono mascherati. La demo è pubblica, quindi c'è un limite: una notifica per conversazione ogni 10 minuti e al massimo 30 al giorno. Se la notifica fallisce, l'ospite riceve comunque la sua risposta.
+
+**Risposta dei proprietari dalla notifica.** La notifica finisce con una riga di riferimento, per esempio `Rif: web:3f2a… · it`. Basta usare «Rispondi» su quel messaggio in Telegram: il bot legge il riferimento dal messaggio originale e consegna il testo all'ospite (`app/adapters/relay.py`), poi conferma ai proprietari «✅ Inviato». Il riferimento sta nel messaggio stesso, quindi **sul server non si salva niente** e la risposta funziona anche ore dopo, quando Cloud Run si è già spento e riacceso. Solo le risposte dalla chat dei proprietari vengono inoltrate, e non passano dal nucleo: è una risposta umana, senza RAG né LLM.
+
+- **Telegram**: l'ospite riceve il messaggio dal bot.
+- **Sito**: il browser non può ricevere messaggi "spinti" dal server, quindi dopo un passaggio ai proprietari la chat chiede `GET /api/chat/replies` ogni 15 secondi, per 30 minuti. La risposta appare in un fumetto a parte.
+- **WhatsApp**: inviata dal client WhatsApp (in dry-run il bot lo dice ai proprietari).
+
+<p align="center"><img src="docs/screenshots/mobile-host-reply-it.png" alt="Nella chat del sito appare la risposta dei proprietari scritta su Telegram" width="260"></p>
 
 ## Tecnologie e perché
 
@@ -161,7 +169,7 @@ Nel sito appare il pulsante «Contatta i proprietari», che apre un'email con la
 | Frontend | **HTML/CSS/JS puro** | Nessuna build, pagina leggera, illustrazioni SVG originali |
 | Telegram | **Bot API** (webhook) | Il bot si crea in 2 minuti e gratis: un vero secondo canale, online |
 | WhatsApp | **Meta Cloud API** (Graph API v27.0) | Il canale che gli ospiti usano davvero; dry-run per provarlo senza account |
-| Qualità | **pytest, ruff, GitHub Actions** | 259 test, copertura ~97%, controlli a ogni push |
+| Qualità | **pytest, ruff, GitHub Actions** | 284 test, copertura ~97%, controlli a ogni push |
 | Esecuzione | **Docker, docker-compose** | Avvio con un comando, stesso ambiente ovunque |
 | Hosting | **Google Cloud Run** | Il contenitore si spegne quando non ci sono visitatori, quindi rientra nel piano gratuito |
 
@@ -184,9 +192,10 @@ casa-sole-palermo/
 │   │   ├── memory.py          # memoria della conversazione (ultimi 3 scambi, 30 min)
 │   │   └── llm/               # claude.py, mock.py, fallback.py, budget.py
 │   ├── adapters/
-│   │   ├── web/               # POST /api/chat, GET /health, limite per IP
+│   │   ├── web/               # POST /api/chat, GET /health, risposte dei proprietari, limite per IP
 │   │   ├── telegram/          # webhook Bot API, comandi, invio, notifiche ai proprietari
 │   │   ├── whatsapp/          # webhook Meta: verifica, firma, parsing, invio
+│   │   ├── relay.py           # risposta dei proprietari → ospite, sul suo canale
 │   │   └── common.py          # codice comune ai canali di messaggistica
 │   ├── bootstrap.py           # sceglie le implementazioni in base alla configurazione
 │   ├── config.py              # impostazioni da variabili d'ambiente / .env
@@ -194,7 +203,7 @@ casa-sole-palermo/
 │   └── main.py                # app FastAPI: API + sito statico
 ├── knowledge_base/{en,it}/    # la guida per gli ospiti (9 temi per lingua)
 ├── static/                    # sito e widget della chat (HTML, CSS, JS, SVG)
-├── tests/                     # 259 test (pytest)
+├── tests/                     # 284 test (pytest)
 ├── deploy/                    # configurazione iniziale di Google Cloud e del bot Telegram
 ├── docs/                      # screenshot, esempi Telegram/WhatsApp, diario del progetto (in russo)
 ├── .github/workflows/ci.yml   # lint → test → Docker → deploy
@@ -318,8 +327,8 @@ Cosa gestisce l'adattatore:
 ## Test e CI
 
 ```bash
-pytest                       # 259 test (~10 s dopo il primo download del modello)
-pytest -m "not model"        # 221 test veloci, senza il modello di embedding
+pytest                       # 284 test (~10 s dopo il primo download del modello)
+pytest -m "not model"        # 246 test veloci, senza il modello di embedding
 pytest --cov=app             # con la copertura (~97%)
 ruff check . && ruff format --check .
 ```
@@ -361,14 +370,13 @@ La configurazione iniziale è uno script da eseguire una sola volta in Cloud She
 
 - Il provider **Mock** non ragiona: cita il frammento più simile. Per argomenti vicini ma non coperti (es. i matrimoni) non passa la domanda ai proprietari, mentre Claude lo fa.
 - La memoria della conversazione e i contatori (limiti, messaggi già visti) stanno nella RAM del server: vanno bene con una sola istanza e si azzerano quando il server si spegne.
-- I proprietari ricevono la notifica, ma non possono ancora rispondere all'ospite direttamente da Telegram.
+- Le risposte dei proprietari per il sito aspettano in memoria per 30 minuti: se l'ospite ha chiuso la scheda, non le vedrà (per questo resta anche il pulsante email).
 - La guida si aggiorna modificando i file Markdown e rifacendo il deploy.
 
 **Idee:**
 
 - un piccolo pannello per modificare la guida;
 - ricerca ibrida (BM25 + embedding) e pgvector per guide più grandi;
-- risposta dei proprietari all'ospite direttamente dalla notifica (Reply in Telegram);
 - contatori in Redis o Firestore, per lavorare con più istanze.
 
 ---

@@ -664,6 +664,13 @@ p {
   display: none;
 }
 
+/* A reply from the hosts arrived while the chat was closed. */
+.chat-fab.has-news::after {
+  width: 18px;
+  height: 18px;
+  background: var(--terracotta);
+}
+
 .chat-panel {
   position: fixed;
   right: 24px;
@@ -781,6 +788,20 @@ p {
 
 .msg-handoff {
   border-left: 4px solid var(--lemon);
+}
+
+.msg-host {
+  align-self: flex-start;
+  background: var(--lemon-soft);
+  border-left: 4px solid var(--sea);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-label {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sea-dark);
 }
 
 .msg-error {

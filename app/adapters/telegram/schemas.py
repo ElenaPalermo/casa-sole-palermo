@@ -20,6 +20,12 @@ class Chat(BaseModel):
     type: str  # "private", "group", "supergroup", "channel"
 
 
+class RepliedMessage(BaseModel):
+    """The message a user answered with "Reply" (only its text is needed)."""
+
+    text: str | None = None
+
+
 class Message(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -27,6 +33,7 @@ class Message(BaseModel):
     chat: Chat
     sender: User | None = Field(default=None, alias="from")
     text: str | None = None
+    reply_to_message: RepliedMessage | None = None
 
 
 class Update(BaseModel):
@@ -42,6 +49,7 @@ class Incoming:
     chat_id: int
     text: str | None  # None = photo, voice note, sticker...
     language_code: str | None
+    replied_text: str | None = None  # text of the message answered with "Reply"
 
 
 def extract_incoming(update: Update) -> Incoming | None:
@@ -56,4 +64,5 @@ def extract_incoming(update: Update) -> Incoming | None:
         chat_id=msg.chat.id,
         text=text or None,
         language_code=msg.sender.language_code if msg.sender else None,
+        replied_text=msg.reply_to_message.text if msg.reply_to_message else None,
     )
